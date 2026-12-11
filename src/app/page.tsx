@@ -1,7 +1,7 @@
 import { Collection } from "@/components/Collection";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { Hero } from "@/components/Hero";
+import { HeroTour } from "@/components/hero3d/HeroTour";
 import { HowToOrder, InstagramCta } from "@/components/Sections";
 import { Handpicked, PromiseStrip, ShopByCategory, ShopByPrice } from "@/components/Showcase";
 import { parseFilter } from "@/lib/catalog";
@@ -22,7 +22,7 @@ export default async function Home({ searchParams }: Props) {
     <>
       <Header overHero />
       <main>
-        <Hero images={heroImages} />
+        <HeroTour images={heroImages} />
         <PromiseStrip />
         <ShopByCategory products={products} />
         <ShopByPrice products={products} />

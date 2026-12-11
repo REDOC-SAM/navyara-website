@@ -100,7 +100,7 @@ function useFlatLayIntro(ref: React.RefObject<SVGSVGElement | null>) {
  * Jewellery flat-lay drawn in gold line art: a pendant on a chain, a ring and a
  * pair of drop earrings, with dried flowers, as if laid out on silk.
  */
-function FlatLay() {
+export function FlatLay() {
   const ref = useRef<SVGSVGElement>(null);
   useFlatLayIntro(ref);
   const float = (delay: number) => ({

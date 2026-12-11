@@ -1,0 +1,37 @@
+# 3D models in the desktop hero
+
+The desktop home page opens with a scroll tour of three pieces on a display
+stand. They are decorative mood pieces, not Navyara products, and the captions
+never describe them as products.
+
+| File in `public/models/` | What it is | Source | Licence |
+|---|---|---|---|
+| `bust.glb` | Bead chain on a display bust and round stand | CGTrader, "Nacklace02_Hologram" (OBJ) | Royalty Free (confirmed 2026-12-12) |
+| `ring.glb` | Gardenia ring: filigree band, oval centre stone, marquise and pear side stones | CGTrader, "Gardenia Ring" (Rhino 3DM) | Royalty Free (confirmed 2026-12-12) |
+| `bangle.glb` | Paisley bangle | CGTrader, "SDBR16" (JewelCAD, used via its STL export) | Royalty Free (confirmed 2026-12-12) |
+
+All three were confirmed as CGTrader **Royalty Free**, which allows commercial
+use. When adding or replacing a model, check its page first: "Editorial"
+licences can't be used for a business. Files served from `/models` can be
+downloaded by visitors, so the licence must allow use in a website.
+
+## How the files were prepared
+
+- Converted to glTF binary, simplified (about 45-55k triangles per piece) and
+  compressed with meshopt. The browser decodes them with WebAssembly, which is
+  why the CSP allows `'wasm-unsafe-eval'` (JavaScript `eval` stays blocked).
+- Each file keeps separate material slots (`gold`, `gem`, `bust`, `base`).
+  The site replaces them with its own finishes in
+  `src/components/hero3d/jewelScene.ts`: champagne gold, diamond, ivory velvet
+  with a linen weave, sage stand.
+- Clean-ups: the ring file had a stray duplicate set of 38 stones floating
+  above it (Rhino layer "User Layer 28", dropped); the bust had a duplicate
+  panel that flickered as a dashed line (dropped); the floor plane was removed.
+- The earring file from the same batch had a damaged, stepped surface and is
+  not used.
+
+## Who sees it
+
+Only screens 1024px and wider, with motion allowed and WebGL available.
+Phones, tablets and reduced-motion visitors get the drawn hero and download
+no 3D code or models. If WebGL fails, the drawn flat-lay shows instead.

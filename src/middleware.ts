@@ -40,7 +40,8 @@ function contentSecurityPolicy(nonce: string) {
   }
   return [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    // 'wasm-unsafe-eval' lets the 3D hero decode its compressed models (WebAssembly only; JS eval stays blocked).
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
     // Animations set inline styles, which CSP can't nonce.
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' blob: data: ${supabaseOrigin}`.trim(),
