@@ -2,31 +2,46 @@
 
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PhoneLive } from "./hero3d/PhoneLive";
 import { ease } from "./motion/Reveal";
 
 export const TOUR_VIDEO = "/hero/tour.mp4";
 export const TOUR_POSTER = "/hero/tour-poster.webp";
 
 /**
- * The 3D jewellery tour as a short pre-rendered loop: the same scene, camera
- * moves and lighting as the desktop hero, without shipping any 3D code.
- * Starts as the poster image; becomes the video only when motion is allowed
- * and the visitor hasn't asked to save data.
+ * The 3D jewellery tour as a short pre-rendered loop (60 fps): the same scene,
+ * camera moves and lighting as the desktop hero, without shipping any 3D code.
+ * Starts as the poster image; becomes the video only when it's on screen, motion
+ * is allowed and the visitor hasn't asked to save data. With `live`, capable
+ * phones then upgrade to the real-time scene (see PhoneLive).
  */
-export function TourVideo({ className = "" }: { className?: string }) {
+export function TourVideo({ className = "", live = false }: { className?: string; live?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const [play, setPlay] = useState(false);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
+    // A hidden copy (e.g. this hero on desktop, where the live tour shows) keeps the poster: no video download.
+    if (!box.current?.offsetParent) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     setPlay(!reduce && !saveData);
   }, []);
+  // While the live scene is up, pause the video underneath to save battery.
+  const onLive = useCallback((on: boolean) => {
+    const v = video.current;
+    if (!v) return;
+    if (on) v.pause();
+    else void v.play().catch(() => {});
+  }, []);
 
   const frame = `relative overflow-hidden rounded-t-full rounded-b-[4px] bg-[#2c4538] shadow-[0_30px_60px_-24px_rgba(0,0,0,0.65)] ring-1 ring-gold-light/25 ${className}`;
   return (
-    <div className={frame}>
+    <div ref={box} className={frame}>
       {play ? (
         <video
+          ref={video}
           className="h-full w-full object-cover"
           src={TOUR_VIDEO}
           poster={TOUR_POSTER}
@@ -35,6 +50,7 @@ export function TourVideo({ className = "" }: { className?: string }) {
           loop
           playsInline
           preload="auto"
+          onPlaying={() => setPlaying(true)}
           aria-label="A gold chain on a velvet bust, a diamond ring and a bangle"
         />
       ) : (
@@ -46,6 +62,7 @@ export function TourVideo({ className = "" }: { className?: string }) {
           fetchPriority="high"
         />
       )}
+      {live && playing && <PhoneLive onLive={onLive} />}
     </div>
   );
 }
@@ -68,7 +85,7 @@ export function Hero() {
           transition={{ duration: 1.4, ease }}
           className="order-2 mx-auto w-full max-w-[420px] md:order-1"
         >
-          <TourVideo className="aspect-[4/5] w-full" />
+          <TourVideo className="aspect-[4/5] w-full" live />
         </motion.div>
 
         <motion.div style={{ y: textY, opacity: fade }} className="order-1 text-center md:order-2">

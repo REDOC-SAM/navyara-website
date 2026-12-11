@@ -2,7 +2,8 @@
  * The 3D jewellery scene behind the desktop hero: a gold chain on an ivory
  * velvet bust, with a diamond ring and a bangle on a sage stand.
  *
- * Plain three.js (no React), loaded lazily and only on desktop. Everything it
+ * Plain three.js (no React), loaded lazily: on desktop, and on phones that pass
+ * the speed checks in PhoneLive. Everything it
  * needs ships with the site: models in /public/models, a studio lighting
  * environment generated in code, no CDN or HDR downloads (keeps the CSP tight).
  *
@@ -125,9 +126,16 @@ function boxUV(geo: THREE.BufferGeometry, scale: number) {
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 }
 
-export async function createJewelScene(canvas: HTMLCanvasElement): Promise<JewelScene> {
+export type SceneOptions = {
+  /** Centre the overview (phones) instead of drawing it left of the headline. */
+  centred?: boolean;
+  maxPixelRatio?: number;
+};
+
+export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}): Promise<JewelScene> {
+  const side = opts.centred ? 0 : 1;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, opts.maxPixelRatio ?? 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
   renderer.shadowMap.enabled = true;
@@ -220,7 +228,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement): Promise<Jewel
   const stops = () => {
     const n = centre(necklace), rg = centre(ringH), bg = centre(bangleH);
     return [
-      { pos: V3(0, H * 0.55, H * 3.3), look: V3(0, -H * 0.1, 0), shift: 1 },
+      { pos: V3(0, H * 0.55, H * (opts.centred ? 3.5 : 3.3)), look: V3(0, -H * 0.1, 0), shift: side },
       { pos: n.clone().add(V3(H * 0.15, H * 0.12, H * 2.05)), look: n.clone().add(V3(0, -H * 0.06, 0)), shift: 0 },
       { pos: rg.clone().add(V3(-H * 0.2, H * 0.17, H * 0.75)), look: rg.clone().add(V3(0, H * 0.015, 0)), shift: 0 },
       { pos: bg.clone().add(V3(H * 0.2, H * 0.2, H * 0.62)), look: bg, shift: 0 },
@@ -231,7 +239,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement): Promise<Jewel
   cam.position.copy(first.pos);
   const look = first.look.clone();
   const wantPos = cam.position.clone(), wantLook = look.clone();
-  let shift = 1, wantShift = 1;
+  let shift = side, wantShift = side;
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, cam));
@@ -273,7 +281,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement): Promise<Jewel
 
   resize();
   // First frame straight away so the canvas never fades in empty.
-  cam.filmOffset = 7;
+  cam.filmOffset = side * 7;
   cam.updateProjectionMatrix();
   cam.lookAt(look);
   composer.render();

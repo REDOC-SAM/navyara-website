@@ -38,4 +38,6 @@ no 3D code or models. If WebGL fails, the drawn flat-lay shows instead.
 
 ## Phone video
 
-Phones, tablets and reduced-motion visitors see `public/hero/tour.mp4` (12 s loop, 720x900, H.264, about 1 MB), with `public/hero/tour-poster.webp` as its first frame. It's rendered frame by frame from the same scene, camera path and lighting as the desktop tour, so the two always match. Re-render both whenever the models or lighting change. Reduced-motion and Save-Data visitors get the poster only.
+Phones, tablets and reduced-motion visitors see `public/hero/tour.mp4` (12 s loop at 60 fps, 720x900, H.264, about 1 MB), with `public/hero/tour-poster.webp` as its first frame. It's rendered frame by frame from the same scene, camera path and lighting as the desktop tour, so the two always match. Re-render both whenever the models or lighting change. Reduced-motion and Save-Data visitors get the poster only.
+
+Capable phones (no reduced motion or data saver, 4G-class connection, 4 GB+ memory, WebGL2) then upgrade to the live scene once the video is playing (`src/components/hero3d/PhoneLive.tsx`). If it is not ready within 8 s, or runs below 45 fps, the video stays.
