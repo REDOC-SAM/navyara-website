@@ -3,6 +3,7 @@
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { track } from "@/lib/analytics/tracker";
+import { ScrollRow } from "./ScrollRow";
 import { applyFilter, availableTiers, type CatalogFilter, type PriceTier } from "@/lib/catalog";
 import { formatPrice, site } from "@/lib/site";
 import type { Product } from "@/lib/types";
@@ -38,7 +39,8 @@ export function Collection({ products, initial }: { products: Product[]; initial
       </div>
 
       {categories.length > 1 && (
-        <Reveal delay={0.1} className="-mx-4 mt-10 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <Reveal delay={0.1} className="-mx-4 mt-10 sm:mx-0">
+          <ScrollRow size="sm" innerClassName="px-4 sm:px-0">
           <LayoutGroup>
             <div className="mx-auto flex w-max gap-7 border-b border-line">
               {[null, ...categories].map((cat) => {
@@ -65,6 +67,7 @@ export function Collection({ products, initial }: { products: Product[]; initial
               })}
             </div>
           </LayoutGroup>
+          </ScrollRow>
         </Reveal>
       )}
 

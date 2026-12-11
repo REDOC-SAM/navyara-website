@@ -5,6 +5,7 @@ import { hasSupabase } from "@/lib/env";
 import type { ProductStats, Summary } from "@/lib/analytics/summarize";
 import { AdminBar } from "../AdminBar";
 import { NotConfigured } from "../NotConfigured";
+import { ScrollRow } from "@/components/ScrollRow";
 import { RANGES, loadSummary, parseRange } from "./data";
 
 export const dynamic = "force-dynamic";
@@ -85,7 +86,7 @@ export default async function AnalyticsPage({
           {s.products.length === 0 ? (
             <Empty />
           ) : (
-            <div className="-mx-4 overflow-x-auto px-4">
+            <ScrollRow size="sm" className="-mx-4" innerClassName="px-4">
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="text-left text-xs uppercase tracking-wider text-muted">
                   <tr>
@@ -116,7 +117,7 @@ export default async function AnalyticsPage({
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollRow>
           )}
         </Card>
 

@@ -12,7 +12,8 @@ export function ProductImage({ src, alt, className = "" }: { src?: string; alt: 
       <div className={`bg-silk relative flex items-center justify-center overflow-hidden ${className}`}>
         <span className="absolute aspect-square w-[52%] rounded-full border border-gold-light/30" />
         <span className="absolute aspect-square w-[38%] rotate-45 border border-gold-light/20" />
-        <span className="font-script text-5xl text-gold-light/80">N</span>
+        {/* Pinyon Script draws its N right of and above its letter box; these offsets centre the ink. */}
+        <span className="-translate-x-[0.33em] translate-y-[0.11em] font-script text-5xl text-gold-light/80">N</span>
       </div>
     );
   }
@@ -39,11 +40,11 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           <ProductImage
             src={product.images[0]}
             alt={product.name}
-            className={`h-full w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.05] ${
-              soldOut ? "opacity-60 grayscale-[40%]" : ""
+            className={`h-full w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] ${
+              soldOut ? "opacity-55 grayscale" : "group-hover:scale-[1.05]"
             }`}
           />
-          {product.images[1] && (
+          {product.images[1] && !soldOut && (
             <ProductImage
               src={product.images[1]}
               alt=""
@@ -51,17 +52,26 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             />
           )}
           <div className="absolute inset-x-0 bottom-0 translate-y-full bg-silk-deep/90 py-3 text-center text-[11px] uppercase tracking-[0.24em] text-cream transition-transform duration-500 group-hover:translate-y-0">
-            {soldOut ? "Sold out" : "View piece"}
+            View piece
           </div>
-          {soldOut && <span className="badge absolute left-3 top-3 bg-ink text-cream">Sold out</span>}
+          {/* Sold out sits mid-photo so it never looks like the Sale corner badge. */}
+          {soldOut && (
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-y border-gold/40 bg-pearl/80 py-2.5 text-center text-[11px] font-medium uppercase tracking-[0.32em] text-ink backdrop-blur-sm">
+              Sold out
+            </div>
+          )}
           {!soldOut && onSale && <span className="badge absolute left-3 top-3 bg-gold text-ink">Sale</span>}
         </div>
-        <div className="mt-4 text-center">
+        <div className={`mt-4 text-center ${soldOut ? "opacity-60" : ""}`}>
           <p className="text-[10px] uppercase tracking-[0.26em] text-muted">{product.category}</p>
           <h3 className="mt-1 truncate font-display text-xl leading-tight">{product.name}</h3>
           <p className="mt-1 flex items-baseline justify-center gap-2">
-            <span className="font-medium text-gold-deep">{formatPrice(product.price)}</span>
-            {onSale && <span className="text-xs text-muted line-through">{formatPrice(product.compare_at_price!)}</span>}
+            <span className={`font-medium ${soldOut ? "text-muted" : "text-gold-deep"}`}>{formatPrice(product.price)}</span>
+            {soldOut ? (
+              <span className="text-[10px] uppercase tracking-[0.2em] text-muted">· Sold out</span>
+            ) : (
+              onSale && <span className="text-xs text-muted line-through">{formatPrice(product.compare_at_price!)}</span>
+            )}
           </p>
         </div>
       </Link>

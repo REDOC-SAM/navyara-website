@@ -68,7 +68,30 @@ body {
   color: var(--ink);
 }
 
+/* Slim scrollbars in the palette, instead of the chunky grey default. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--gold) 55%, transparent) transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--gold); }
+
 /* ---------- Reusable pieces ---------- */
+
+/* Rows that scroll sideways show arrows instead of a bar (see ScrollRow). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
 
 @utility eyebrow {
   font-size: 11px;

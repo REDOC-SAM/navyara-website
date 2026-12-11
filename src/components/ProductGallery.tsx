@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { ProductImage } from "./ProductCard";
+import { ScrollRow } from "./ScrollRow";
 
 export function ProductGallery({ images, name }: { images: string[]; name: string }) {
   const [active, setActive] = useState(0);
@@ -23,7 +24,8 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
         </AnimatePresence>
       </div>
       {images.length > 1 && (
-        <div className="mt-4 flex gap-3 overflow-x-auto">
+        <ScrollRow className="mt-4">
+        <div className="flex w-max gap-3">
           {images.map((src, i) => (
             <button
               key={src}
@@ -38,6 +40,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
             </button>
           ))}
         </div>
+        </ScrollRow>
       )}
     </div>
   );

@@ -3,6 +3,7 @@ import { availableTiers, categoryCovers } from "@/lib/catalog";
 import { formatPrice } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { ProductCard, ProductImage } from "./ProductCard";
+import { ScrollRow } from "./ScrollRow";
 import { Reveal } from "./motion/Reveal";
 
 /** "Shop by" in serif with one flowing script word, centred, with a gold flourish. */
@@ -104,7 +105,8 @@ export function ShopByCategory({ products }: { products: Product[] }) {
   return (
     <section id="categories" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-20 sm:px-8 sm:py-28">
       <SectionTitle lead="Shop by" accent="category" />
-      <div className="mt-14 flex snap-x gap-5 overflow-x-auto pb-4 sm:justify-center sm:gap-8">
+      <ScrollRow className="mt-14" innerClassName="snap-x">
+        <div className="mx-auto flex w-max gap-5 pb-2 sm:gap-8">
         {covers.map((c, i) => (
           <Reveal key={c.category} delay={i * 0.06} className="w-40 shrink-0 snap-start sm:w-48">
             <Link href={`/?category=${encodeURIComponent(c.category)}#collection`} className="group block text-center">
@@ -124,7 +126,8 @@ export function ShopByCategory({ products }: { products: Product[] }) {
             </Link>
           </Reveal>
         ))}
-      </div>
+        </div>
+      </ScrollRow>
     </section>
   );
 }
