@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sample-pearl-drop",
+    "name": "Pearl Drop Earrings (sample)",
+    "category": "Earrings",
+    "price": 349,
+    "compare_at_price": 499,
+    "description": "Placeholder product. Replace with the client's real pieces from the admin screen.",
+    "images": [],
+    "status": "available",
+    "featured": true,
+    "created_at": "2026-12-11T00:00:00.000Z"
+  },
+  {
+    "id": "sample-layered-chain",
+    "name": "Layered Gold Chain (sample)",
+    "category": "Necklaces",
+    "price": 599,
+    "compare_at_price": null,
+    "description": "Placeholder product.",
+    "images": [],
+    "status": "available",
+    "featured": false,
+    "created_at": "2026-12-10T00:00:00.000Z"
+  },
+  {
+    "id": "sample-bow-clip",
+    "name": "Bow Hair Clip (sample)",
+    "category": "Hair accessories",
+    "price": 199,
+    "compare_at_price": null,
+    "description": "Placeholder product.",
+    "images": [],
+    "status": "sold_out",
+    "featured": false,
+    "created_at": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "id": "sample-floral-brooch",
+    "name": "Floral Brooch (sample)",
+    "category": "Brooches",
+    "price": 249,
+    "compare_at_price": null,
+    "description": "Placeholder product.",
+    "images": [],
+    "status": "available",
+    "featured": false,
+    "created_at": "2026-12-08T00:00:00.000Z"
+  }
+]

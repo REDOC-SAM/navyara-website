@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!.env.example
+/public/uploads/
+
+# local working notes and editor settings
+/notes/
+/.claude/
