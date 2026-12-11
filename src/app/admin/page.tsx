@@ -25,20 +25,20 @@ export default async function AdminPage({
       <AdminBar />
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         {saved && (
-          <p className="mb-6 rounded-lg bg-whatsapp/10 px-4 py-3 text-sm text-whatsapp">
+          <p className="mb-6 rounded-[2px] bg-whatsapp/10 px-4 py-3 text-sm text-whatsapp">
             Saved. The website is updated.
           </p>
         )}
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold">Products</h1>
+            <h1 className="font-display text-3xl font-light">Products</h1>
             <p className="text-sm text-muted">
               {products.length} total · change price or availability and press Save
             </p>
           </div>
           <Link
             href="/admin/products/new"
-            className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream"
+            className="shrink-0 rounded-[2px] bg-silk-deep px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-cream hover:bg-silk"
           >
             + Add jewellery
           </Link>
@@ -47,10 +47,10 @@ export default async function AdminPage({
         {products.length === 0 ? (
           <p className="mt-16 text-center text-muted">No products yet. Add your first piece.</p>
         ) : (
-          <ul className="mt-8 divide-y divide-line rounded-2xl border border-line bg-white">
+          <ul className="mt-8 divide-y divide-line rounded-[4px] border border-line bg-pearl">
             {products.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center gap-4 p-4">
-                <ProductImage src={p.images[0]} alt="" className="h-16 w-14 shrink-0 rounded-lg" />
+                <ProductImage src={p.images[0]} alt="" className="h-16 w-14 shrink-0 rounded-[2px]" />
                 <div className="min-w-0 flex-1 basis-40">
                   <Link href={`/admin/products/${p.id}`} className="font-medium hover:underline">
                     {p.name}

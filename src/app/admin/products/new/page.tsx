@@ -12,7 +12,7 @@ export default async function NewProductPage() {
       <AdminBar />
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         <Link href="/admin" className="text-sm text-muted hover:text-ink">← All products</Link>
-        <h1 className="mb-6 mt-3 font-display text-3xl font-semibold">Add jewellery</h1>
+        <h1 className="mb-6 mt-3 font-display text-3xl font-light">Add jewellery</h1>
         <ProductForm />
       </main>
     </>

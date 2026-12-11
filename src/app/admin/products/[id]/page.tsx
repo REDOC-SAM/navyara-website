@@ -17,7 +17,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       <AdminBar />
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         <Link href="/admin" className="text-sm text-muted hover:text-ink">← All products</Link>
-        <h1 className="mb-6 mt-3 font-display text-3xl font-semibold">Edit {product.name}</h1>
+        <h1 className="mb-6 mt-3 font-display text-3xl font-light">Edit {product.name}</h1>
         <ProductForm key={product.id} product={product} />
       </main>
     </>

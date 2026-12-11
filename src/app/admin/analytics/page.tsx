@@ -38,17 +38,17 @@ export default async function AnalyticsPage({
       <main className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold">Analytics</h1>
+            <h1 className="font-display text-3xl font-light">Analytics</h1>
             <p className="text-sm text-muted">Anonymous shop activity · India time</p>
           </div>
           <div className="flex items-center gap-3">
-            <nav className="flex rounded-full border border-line bg-white p-1 text-sm" aria-label="Date range">
+            <nav className="flex rounded-[2px] border border-line bg-pearl p-1 text-sm" aria-label="Date range">
               {RANGES.map((r) => (
                 <Link
                   key={r}
                   href={`/admin/analytics?days=${r}`}
                   aria-current={r === days ? "page" : undefined}
-                  className={`rounded-full px-4 py-1.5 ${r === days ? "bg-ink text-cream" : "text-muted hover:text-ink"}`}
+                  className={`rounded-[2px] px-4 py-1.5 ${r === days ? "bg-silk-deep text-cream" : "text-muted hover:text-ink"}`}
                 >
                   {r} days
                 </Link>
@@ -56,7 +56,7 @@ export default async function AnalyticsPage({
             </nav>
             <a
               href={`/admin/analytics/export?days=${days}`}
-              className="rounded-full border border-line bg-white px-4 py-2 text-sm hover:bg-sand"
+              className="rounded-[2px] border border-line bg-pearl px-4 py-2 text-sm hover:bg-sand"
             >
               Download CSV
             </a>
@@ -64,7 +64,7 @@ export default async function AnalyticsPage({
         </div>
 
         {truncated && (
-          <p className="rounded-lg bg-gold/10 px-4 py-3 text-sm">
+          <p className="rounded-[2px] bg-gold/10 px-4 py-3 text-sm">
             Showing the most recent 50,000 events only. Choose a shorter range for exact numbers.
           </p>
         )}
@@ -173,7 +173,7 @@ export default async function AnalyticsPage({
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-4" title={hint}>
+    <div className="rounded-[4px] border border-line bg-pearl p-4" title={hint}>
       <p className="text-xs text-muted">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
     </div>
@@ -182,7 +182,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-5">
+    <section className="rounded-[4px] border border-line bg-pearl p-5">
       <h2 className="font-medium">{title}</h2>
       {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
       <div className="mt-4">{children}</div>

@@ -27,7 +27,7 @@ export function QuickEdit({ id, price, status }: { id: string; price: number; st
   return (
     <form action={action} onChange={() => setDirty(true)} className="flex items-center gap-2">
       <input type="hidden" name="id" value={id} />
-      <label className="flex items-center rounded-lg border border-line bg-cream px-2 focus-within:border-ink">
+      <label className="flex items-center rounded-[2px] border border-line bg-cream px-2 focus-within:border-gold">
         <span className="text-sm text-muted">₹</span>
         <input
           name="price"
@@ -43,7 +43,7 @@ export function QuickEdit({ id, price, status }: { id: string; price: number; st
         name="status"
         defaultValue={status}
         aria-label="Availability"
-        className="rounded-lg border border-line bg-cream px-2 py-2 text-sm outline-none focus:border-ink"
+        className="rounded-[2px] border border-line bg-cream px-2 py-2 text-sm outline-none focus:border-gold"
       >
         {Object.entries(statusLabels).map(([value, label]) => (
           <option key={value} value={value}>
@@ -53,7 +53,7 @@ export function QuickEdit({ id, price, status }: { id: string; price: number; st
       </select>
       <button
         disabled={!dirty || pending}
-        className="w-16 rounded-lg bg-ink py-2 text-sm font-medium text-cream disabled:bg-line disabled:text-muted"
+        className="w-16 rounded-[2px] bg-silk-deep py-2 text-sm font-medium text-cream hover:bg-silk disabled:bg-line disabled:text-muted"
       >
         {pending ? "…" : justSaved ? "Saved" : "Save"}
       </button>

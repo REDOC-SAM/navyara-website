@@ -27,7 +27,7 @@ async function compress(file: File): Promise<File> {
 }
 
 const field =
-  "mt-1.5 w-full rounded-lg border border-line bg-cream px-3 py-2.5 outline-none focus:border-ink";
+  "mt-1.5 w-full rounded-[2px] border border-line bg-cream px-3 py-2.5 outline-none focus:border-gold";
 
 export function ProductForm({ product }: { product?: Product }) {
   const [state, action, pending] = useActionState(saveProduct, undefined);
@@ -54,7 +54,7 @@ export function ProductForm({ product }: { product?: Product }) {
 
   return (
     <div>
-      <form action={action} className="space-y-6 rounded-2xl border border-line bg-white p-6">
+      <form action={action} className="space-y-6 rounded-[4px] border border-line bg-pearl p-6">
         {product && <input type="hidden" name="id" value={product.id} />}
 
         <div>
@@ -105,18 +105,18 @@ export function ProductForm({ product }: { product?: Product }) {
               <div key={src} className="relative">
                 <input type="hidden" name="existingImages" value={src} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" className="h-28 w-24 rounded-lg object-cover" />
+                <img src={src} alt="" className="h-28 w-24 rounded-[2px] object-cover" />
                 <div className="absolute inset-x-1 bottom-1 flex justify-between">
                   {i > 0 ? (
-                    <button type="button" title="Make first" onClick={() => setExisting([src, ...existing.filter((s) => s !== src)])} className="rounded bg-white/90 px-1.5 text-xs">★</button>
+                    <button type="button" title="Make first" onClick={() => setExisting([src, ...existing.filter((s) => s !== src)])} className="rounded bg-pearl/90 px-1.5 text-xs">★</button>
                   ) : <span />}
-                  <button type="button" title="Remove" onClick={() => setExisting(existing.filter((s) => s !== src))} className="rounded bg-white/90 px-1.5 text-xs text-red-700">✕</button>
+                  <button type="button" title="Remove" onClick={() => setExisting(existing.filter((s) => s !== src))} className="rounded bg-pearl/90 px-1.5 text-xs text-red-700">✕</button>
                 </div>
               </div>
             ))}
             {previews.map((src) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt="" className="h-28 w-24 rounded-lg object-cover ring-2 ring-gold" />
+              <img key={src} src={src} alt="" className="h-28 w-24 rounded-[2px] object-cover ring-2 ring-gold" />
             ))}
           </div>
           <input
@@ -126,7 +126,7 @@ export function ProductForm({ product }: { product?: Product }) {
             accept="image/jpeg,image/png,image/webp,image/avif"
             multiple
             onChange={onFiles}
-            className="mt-3 block text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sand file:px-4 file:py-2 file:text-sm file:font-medium"
+            className="mt-3 block text-sm file:mr-3 file:rounded-[2px] file:border-0 file:bg-sand file:px-4 file:py-2 file:text-sm file:font-medium"
           />
         </div>
 
@@ -135,11 +135,11 @@ export function ProductForm({ product }: { product?: Product }) {
           Feature this piece (shown first)
         </label>
 
-        {state?.error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{state.error}</p>}
+        {state?.error && <p className="rounded-[2px] bg-red-50 px-4 py-3 text-sm text-red-700">{state.error}</p>}
 
         <button
           disabled={pending || preparing}
-          className="w-full rounded-full bg-ink py-3.5 text-sm font-semibold text-cream disabled:opacity-60"
+          className="w-full rounded-[2px] bg-silk-deep py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-cream hover:bg-silk disabled:opacity-60"
         >
           {preparing ? "Preparing photos…" : pending ? "Saving…" : product ? "Save changes" : "Add to shop"}
         </button>
