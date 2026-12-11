@@ -28,11 +28,14 @@ export function TourVideo({ className = "", live = false }: { className?: string
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     setPlay(!reduce && !saveData);
   }, []);
-  // While the live scene is up, pause the video underneath to save battery.
+  // While the live scene is up, pause the video underneath to save battery
+  // (after the cross-fade, so both stay in step while blended).
+  const pauseTimer = useRef(0);
   const onLive = useCallback((on: boolean) => {
     const v = video.current;
     if (!v) return;
-    if (on) v.pause();
+    window.clearTimeout(pauseTimer.current);
+    if (on) pauseTimer.current = window.setTimeout(() => v.pause(), 800);
     else void v.play().catch(() => {});
   }, []);
 
@@ -62,7 +65,7 @@ export function TourVideo({ className = "", live = false }: { className?: string
           fetchPriority="high"
         />
       )}
-      {live && playing && <PhoneLive onLive={onLive} />}
+      {live && playing && <PhoneLive video={video} onLive={onLive} />}
     </div>
   );
 }

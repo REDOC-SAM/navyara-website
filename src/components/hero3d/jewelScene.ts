@@ -22,6 +22,11 @@ import { stopBlend } from "./tour";
 export type JewelScene = {
   /** Scroll progress through the hero, 0 (top) to 1 (end). */
   setProgress(p: number): void;
+  /**
+   * Loop mode (phones): show exactly frame `u` (0..1) of the pre-rendered tour
+   * video, same camera path and sway, so the live scene and video match.
+   */
+  setLoop(u: number): void;
   /** Pointer x from -0.5 (left) to 0.5 (right), for a little parallax. */
   setPointer(x: number): void;
   resize(): void;
@@ -229,7 +234,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOpt
     const n = centre(necklace), rg = centre(ringH), bg = centre(bangleH);
     return [
       { pos: V3(0, H * 0.55, H * (opts.centred ? 3.5 : 3.3)), look: V3(0, -H * 0.1, 0), shift: side },
-      { pos: n.clone().add(V3(H * 0.15, H * 0.12, H * 2.05)), look: n.clone().add(V3(0, -H * 0.06, 0)), shift: 0 },
+      { pos: n.clone().add(V3(H * 0.15, H * 0.12, H * 2.05)), look: n.clone().add(V3(0, -H * (opts.centred ? 0.02 : 0.06), 0)), shift: 0 },
       { pos: rg.clone().add(V3(-H * 0.2, H * 0.17, H * 0.75)), look: rg.clone().add(V3(0, H * 0.015, 0)), shift: 0 },
       { pos: bg.clone().add(V3(H * 0.2, H * 0.2, H * 0.62)), look: bg, shift: 0 },
       { pos: V3(0, H * 0.45, H * 3.2), look: V3(0, -H * 0.04, 0), shift: 0 },
@@ -248,6 +253,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOpt
   composer.addPass(new OutputPass());
 
   let progress = 0, pointer = 0, t = 0, frame = 0, running = false;
+  let loopU: number | null = null;
 
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -261,6 +267,23 @@ export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOpt
   const tick = () => {
     if (!running) return;
     frame = requestAnimationFrame(tick);
+    if (loopU !== null) {
+      // Same formulas the tour video was rendered with (ends where it starts).
+      const u = loopU;
+      world.rotation.y = Math.sin(u * Math.PI * 2) * 0.06;
+      ringH.rotation.y = 0.5 + Math.sin(u * Math.PI * 4) * 0.3;
+      world.updateMatrixWorld();
+      const L = stops();
+      L[L.length - 1] = L[0];
+      const b = stopBlend(u, L.length);
+      cam.position.lerpVectors(L[b.from].pos, L[b.to].pos, b.k);
+      look.lerpVectors(L[b.from].look, L[b.to].look, b.k);
+      cam.filmOffset = 0;
+      cam.updateProjectionMatrix();
+      cam.lookAt(look);
+      composer.render();
+      return;
+    }
     t += 0.003;
     world.rotation.y = Math.sin(t) * 0.06 + pointer * 0.08;
     ringH.rotation.y = 0.5 + Math.sin(t * 0.8) * 0.35; // sway around its best angle, never edge-on
@@ -288,6 +311,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOpt
 
   return {
     setProgress: (p) => (progress = p),
+    setLoop: (u) => (loopU = u),
     setPointer: (x) => (pointer = x),
     resize,
     start() {

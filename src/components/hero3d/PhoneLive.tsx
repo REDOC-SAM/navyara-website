@@ -15,9 +15,13 @@ import type { JewelScene } from "./jewelScene";
  */
 
 const LOOP_MS = 12_000; // same length and camera path as the video
+const FADE_MS = 700;
 const LOAD_BUDGET_MS = 8_000;
 const MIN_FPS = 45;
 const CHECK_MS = 1_500;
+// The first frames compile shaders and upload textures, so they stutter on any
+// phone; they say nothing about how the scene will run, so they aren't counted.
+const WARMUP_MS = 1_000;
 
 type NetNavigator = Navigator & {
   connection?: { saveData?: boolean; effectiveType?: string };
@@ -40,7 +44,17 @@ export function canTryLive(): boolean {
   }
 }
 
-export function PhoneLive({ onLive }: { onLive: (live: boolean) => void }) {
+/**
+ * Runs on the video's clock: it starts from the video's current second, and
+ * hands that second back if it gives up, so switching either way is seamless.
+ */
+export function PhoneLive({
+  video,
+  onLive,
+}: {
+  video: React.RefObject<HTMLVideoElement | null>;
+  onLive: (live: boolean) => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -51,35 +65,48 @@ export function PhoneLive({ onLive }: { onLive: (live: boolean) => void }) {
     let scene: JewelScene | null = null;
     let done = false, raf = 0, visible = true, live = false, slow = 0;
     let frames = 0, since = 0;
-    const t0 = performance.now();
+    let t0 = performance.now();
+    const loopMs = (now: number) => (((now - t0) % LOOP_MS) + LOOP_MS) % LOOP_MS;
+    const syncToVideo = (now: number) => {
+      const v = video.current;
+      if (v) t0 = now - v.currentTime * 1000;
+    };
 
     const giveUp = () => {
       if (done) return;
       done = true;
       cancelAnimationFrame(raf);
-      scene?.dispose();
-      scene = null;
+      if (live) {
+        // Hand the current moment back to the video, then fade the live scene out over it.
+        const v = video.current;
+        if (v) v.currentTime = loopMs(performance.now()) / 1000;
+        onLive(false);
+      }
       setShown(false);
-      if (live) onLive(false);
+      const s = scene;
+      scene = null;
+      window.setTimeout(() => s?.dispose(), live ? FADE_MS + 100 : 0);
     };
 
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      scene?.setProgress(((now - t0) % LOOP_MS) / LOOP_MS);
-      if (!visible || document.hidden) return;
+      scene?.setLoop(loopMs(now) / LOOP_MS);
+      if (!visible || document.hidden || now < since) return;
       frames++;
       if (now - since < CHECK_MS) return;
       const fps = (frames * 1000) / (now - since);
       frames = 0;
       since = now;
-      // One slow check before showing is enough to stay on the video; once
-      // shown, two in a row (so a single hiccup doesn't flip it back).
+      // Two slow checks in a row (3 s) send it back to the video, so a single
+      // hiccup never decides it.
       if (fps < MIN_FPS) {
-        if (++slow >= (live ? 2 : 1)) giveUp();
+        if (++slow >= 2) giveUp();
         return;
       }
       slow = 0;
       if (!live) {
+        syncToVideo(now);
+        scene?.setLoop(loopMs(now) / LOOP_MS);
         live = true;
         setShown(true);
         onLive(true);
@@ -96,8 +123,10 @@ export function PhoneLive({ onLive }: { onLive: (live: boolean) => void }) {
         if (done) return s.dispose();
         window.clearTimeout(timer);
         scene = s;
+        syncToVideo(performance.now());
+        s.setLoop(loopMs(performance.now()) / LOOP_MS);
         s.start();
-        since = performance.now();
+        since = performance.now() + WARMUP_MS;
         raf = requestAnimationFrame(loop);
       })
       .catch(giveUp);
@@ -109,7 +138,7 @@ export function PhoneLive({ onLive }: { onLive: (live: boolean) => void }) {
       if (visible) {
         scene.start();
         frames = 0;
-        since = performance.now();
+        since = performance.now() + WARMUP_MS;
       } else scene.stop();
     });
     io.observe(el);
@@ -124,7 +153,7 @@ export function PhoneLive({ onLive }: { onLive: (live: boolean) => void }) {
       ro.disconnect();
       scene?.dispose();
     };
-  }, [onLive]);
+  }, [onLive, video]);
 
   return (
     <canvas
