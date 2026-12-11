@@ -64,7 +64,7 @@ export default async function AnalyticsPage({
         </div>
 
         {truncated && (
-          <p className="rounded-[2px] bg-gold/10 px-4 py-3 text-sm">
+          <p className="rounded-[2px] bg-silk/10 px-4 py-3 text-sm">
             Showing the most recent 50,000 events only. Choose a shorter range for exact numbers.
           </p>
         )}
@@ -224,7 +224,7 @@ function Breakdown({ rows }: { rows: [string, number][] }) {
             </span>
           </div>
           <div className="mt-1 h-1.5 rounded-full bg-sand">
-            <div className="h-full rounded-full bg-gold" style={{ width: `${(n / total) * 100}%` }} />
+            <div className="h-full rounded-full bg-silk-mid" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -246,8 +246,8 @@ function DailyChart({ daily }: { daily: Summary["daily"] }) {
             className="group relative flex h-full flex-1 flex-col justify-end"
             title={`${label(d.date)}: ${d.visitors} visitors, ${d.productViews} product views, ${d.orderStarts} order clicks`}
           >
-            <div className="rounded-t bg-gold/70 group-hover:bg-gold" style={{ height: `${(d.visitors / max) * 100}%` }}>
-              {d.orderStarts > 0 && <div className="h-1 rounded-t bg-whatsapp" />}
+            <div className="rounded-t bg-silk-mid group-hover:bg-silk-deep" style={{ height: `${(d.visitors / max) * 100}%` }}>
+              {d.orderStarts > 0 && <div className="h-1 rounded-t bg-gold" />}
             </div>
           </div>
         ))}
@@ -255,8 +255,8 @@ function DailyChart({ daily }: { daily: Summary["daily"] }) {
       <div className="mt-2 flex justify-between text-xs text-muted">
         <span>{label(daily[0].date)}</span>
         <span className="flex items-center gap-3">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-gold/70" /> visitors</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-whatsapp" /> had order clicks</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-silk-mid" /> visitors</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-gold" /> had order clicks</span>
         </span>
         <span>{label(daily.at(-1)!.date)}</span>
       </div>
