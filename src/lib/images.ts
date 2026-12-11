@@ -19,8 +19,10 @@ export function sniffImage(bytes: Uint8Array): ImageKind | null {
   return null;
 }
 
-/** Only photos stored in this project's bucket may be attached to a product. */
+/** Only photos stored in this project's bucket (or the bundled samples) may be attached to a product. */
 export function isOwnImageUrl(url: string, supabaseUrl: string | undefined) {
+  // Bundled placeholder photos for the sample products (public/samples).
+  if (/^\/samples\/sample-\d{2}\.jpg$/.test(url)) return true;
   if (!supabaseUrl) return false;
   const prefix = `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${PRODUCT_BUCKET}/`;
   if (!url.startsWith(prefix)) return false;

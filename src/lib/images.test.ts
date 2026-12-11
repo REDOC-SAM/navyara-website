@@ -36,4 +36,11 @@ describe("isOwnImageUrl", () => {
     expect(isOwnImageUrl(`${ok}/../../secret`, base)).toBe(false);
     expect(isOwnImageUrl(ok.replace(".webp", ".svg"), base)).toBe(false);
   });
+
+  it("accepts only the bundled sample photos from this site", () => {
+    expect(isOwnImageUrl("/samples/sample-07.jpg", undefined)).toBe(true);
+    expect(isOwnImageUrl("/samples/sample-7.jpg", undefined)).toBe(false);
+    expect(isOwnImageUrl("/samples/../secret.jpg", undefined)).toBe(false);
+    expect(isOwnImageUrl("//evil.example/samples/sample-01.jpg", undefined)).toBe(false);
+  });
 });
