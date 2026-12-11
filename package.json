@@ -40,6 +40,6 @@
   },
   "description": "Showcase storefront for Navyara anti-tarnish jewellery, with WhatsApp ordering and a password-protected admin.",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   }
 }
