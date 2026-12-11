@@ -4,14 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import type { JewelScene } from "./jewelScene";
 
 /*
- * Phone upgrade from the pre-rendered tour video to the live 3D scene.
+ * The live 3D scene on phones and tablets, in one of two modes:
+ *
+ * - Loop: an upgrade over the pre-rendered tour video. It runs on the video's
+ *   clock (same camera path) so switching either way is seamless.
+ * - Scroll: on phones, the camera follows the visitor's scroll, like desktop.
+ *   Uses the light scene (no glow pass, half-resolution see-through gems).
  *
  * Only tried when the phone looks capable (no reduced motion or data saver,
- * 4G-class connection, enough memory and cores, WebGL2), and only after the
- * video is already playing so it never delays the first impression.
- * The video stays underneath and wins whenever the live scene can't keep up:
- * if the scene isn't ready within LOAD_BUDGET_MS, or renders below MIN_FPS,
- * it is thrown away and the video carries on.
+ * 4G-class connection, enough memory and cores, WebGL2). It is thrown away,
+ * and the video takes over, if it isn't ready within LOAD_BUDGET_MS or can't
+ * hold MIN_FPS even after dropping to a lower resolution.
  */
 
 const LOOP_MS = 12_000; // same length and camera path as the video
@@ -22,6 +25,7 @@ const CHECK_MS = 1_500;
 // The first frames compile shaders and upload textures, so they stutter on any
 // phone; they say nothing about how the scene will run, so they aren't counted.
 const WARMUP_MS = 1_000;
+const PIXEL_RATIO = 1.5;
 
 type NetNavigator = Navigator & {
   connection?: { saveData?: boolean; effectiveType?: string };
@@ -49,33 +53,43 @@ export function canTryLive(): boolean {
   }
 }
 
-/**
- * Runs on the video's clock: it starts from the video's current second, and
- * hands that second back if it gives up, so switching either way is seamless.
- */
 export function PhoneLive({
   video,
+  progress,
   onLive,
 }: {
-  video: React.RefObject<HTMLVideoElement | null>;
+  /** Loop mode: the tour video playing underneath. */
+  video?: React.RefObject<HTMLVideoElement | null>;
+  /** Scroll mode: current scroll progress through the tour, 0..1. */
+  progress?: () => number;
+  /** true once the live scene shows; false if it gives up (in scroll mode, also before it showed). */
   onLive: (live: boolean) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [shown, setShown] = useState(false);
+  const scroll = !!progress;
 
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    if (!canTryLive()) return debug("skipped: device or network checks");
+    if (!canTryLive()) {
+      debug("skipped: device or network checks");
+      if (scroll) onLive(false);
+      return;
+    }
 
     let scene: JewelScene | null = null;
-    let done = false, raf = 0, visible = true, live = false, slow = 0;
+    let done = false, raf = 0, visible = true, live = false, slow = 0, lowered = false;
     let frames = 0, since = 0;
     let t0 = performance.now();
     const loopMs = (now: number) => (((now - t0) % LOOP_MS) + LOOP_MS) % LOOP_MS;
     const syncToVideo = (now: number) => {
-      const v = video.current;
+      const v = video?.current;
       if (v) t0 = now - v.currentTime * 1000;
+    };
+    const drive = (now: number) => {
+      if (progress) scene?.setProgress(progress());
+      else scene?.setLoop(loopMs(now) / LOOP_MS);
     };
 
     const giveUp = (why: unknown) => {
@@ -83,12 +97,12 @@ export function PhoneLive({
       debug("gave up:", why instanceof Error ? `${why.name}: ${why.message}` : why);
       done = true;
       cancelAnimationFrame(raf);
-      if (live) {
+      if (live && !scroll) {
         // Hand the current moment back to the video, then fade the live scene out over it.
-        const v = video.current;
+        const v = video?.current;
         if (v) v.currentTime = loopMs(performance.now()) / 1000;
-        onLive(false);
       }
+      if (live || scroll) onLive(false);
       setShown(false);
       const s = scene;
       scene = null;
@@ -97,7 +111,7 @@ export function PhoneLive({
 
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      scene?.setLoop(loopMs(now) / LOOP_MS);
+      drive(now);
       if (!visible || document.hidden || now < since) return;
       frames++;
       if (now - since < CHECK_MS) return;
@@ -105,16 +119,27 @@ export function PhoneLive({
       debug("fps", fps.toFixed(0));
       frames = 0;
       since = now;
-      // Two slow checks in a row (3 s) send it back to the video, so a single
-      // hiccup never decides it.
-      if (fps < MIN_FPS) {
-        if (++slow >= 2) giveUp(`slow, ${fps.toFixed(0)} fps`);
+      // Local testing only: ?force3d keeps the scene however slow the test browser is.
+      const forced = process.env.NODE_ENV !== "production" && location.search.includes("force3d");
+      if (fps < MIN_FPS && !forced) {
+        // Two slow checks in a row (3 s), so a single hiccup never decides it.
+        if (++slow < 2) return;
+        slow = 0;
+        if (!lowered && scene) {
+          // First try fewer pixels; only then fall back to the video.
+          lowered = true;
+          debug("lowering resolution");
+          scene.setPixelRatio(1);
+          since = now + WARMUP_MS;
+          return;
+        }
+        giveUp(`slow, ${fps.toFixed(0)} fps`);
         return;
       }
       slow = 0;
       if (!live) {
         syncToVideo(now);
-        scene?.setLoop(loopMs(now) / LOOP_MS);
+        drive(now);
         live = true;
         debug("showing live scene");
         setShown(true);
@@ -127,14 +152,14 @@ export function PhoneLive({
     }, LOAD_BUDGET_MS);
 
     import("./jewelScene")
-      .then((m) => m.createJewelScene(el, { centred: true, maxPixelRatio: 1.5 }))
+      .then((m) => m.createJewelScene(el, { centred: true, maxPixelRatio: PIXEL_RATIO, lite: scroll }))
       .then((s) => {
         debug("scene ready");
         if (done) return s.dispose();
         window.clearTimeout(timer);
         scene = s;
         syncToVideo(performance.now());
-        s.setLoop(loopMs(performance.now()) / LOOP_MS);
+        drive(performance.now());
         s.start();
         since = performance.now() + WARMUP_MS;
         raf = requestAnimationFrame(loop);
@@ -163,7 +188,7 @@ export function PhoneLive({
       ro.disconnect();
       scene?.dispose();
     };
-  }, [onLive, video]);
+  }, [onLive, video, progress, scroll]);
 
   return (
     <canvas

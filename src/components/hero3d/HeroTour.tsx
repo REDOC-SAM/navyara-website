@@ -4,14 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Hero, TourVideo } from "../Hero";
 import type { JewelScene } from "./jewelScene";
-import { sectionProgress, stopBlend } from "./tour";
-
-/** Captions for stops 1-3 (stop 0 is the headline, stop 4 the closing call). Mood lines, not product claims. */
-const CAPTIONS = [
-  { k: "I", t: "Layer it" },
-  { k: "II", t: "Stack it" },
-  { k: "III", t: "Wear it every day" },
-];
+import { CAPTIONS, sectionProgress, stopBlend } from "./tour";
 
 /** Desktop with motion allowed: the only place the 3D tour runs. */
 const TOUR_QUERY = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";

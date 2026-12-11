@@ -29,6 +29,8 @@ export type JewelScene = {
   setLoop(u: number): void;
   /** Pointer x from -0.5 (left) to 0.5 (right), for a little parallax. */
   setPointer(x: number): void;
+  /** Render at a different pixel ratio (phones drop to 1 if they struggle). */
+  setPixelRatio(r: number): void;
   resize(): void;
   start(): void;
   stop(): void;
@@ -135,6 +137,11 @@ export type SceneOptions = {
   /** Centre the overview (phones) instead of drawing it left of the headline. */
   centred?: boolean;
   maxPixelRatio?: number;
+  /**
+   * Phones: skip the glow pass, render the see-through gems at half resolution
+   * and use smaller shadows. Same scene and sparkle, much less GPU work.
+   */
+  lite?: boolean;
 };
 
 export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}): Promise<JewelScene> {
@@ -145,6 +152,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOpt
   renderer.toneMappingExposure = 0.9;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  if (opts.lite) renderer.transmissionResolutionScale = 0.5;
 
   const scene = new THREE.Scene();
   scene.background = silkBackdrop();
@@ -155,7 +163,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOpt
   const key = new THREE.DirectionalLight(0xfff0d8, 1.5);
   key.position.set(4, 9, 6);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.setScalar(opts.lite ? 1024 : 2048);
   key.shadow.radius = 6;
   key.shadow.bias = -0.0002;
   key.shadow.normalBias = 0.04;
@@ -248,8 +256,7 @@ export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOpt
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, cam));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.3, 2.4);
-  composer.addPass(bloom);
+  if (!opts.lite) composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.3, 2.4));
   composer.addPass(new OutputPass());
 
   let progress = 0, pointer = 0, t = 0, frame = 0, running = false;
@@ -313,6 +320,11 @@ export async function createJewelScene(canvas: HTMLCanvasElement, opts: SceneOpt
     setProgress: (p) => (progress = p),
     setLoop: (u) => (loopU = u),
     setPointer: (x) => (pointer = x),
+    setPixelRatio(r) {
+      renderer.setPixelRatio(r);
+      composer.setPixelRatio(r);
+      resize();
+    },
     resize,
     start() {
       if (running) return;

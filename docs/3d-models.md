@@ -40,4 +40,9 @@ no 3D code or models. If WebGL fails, the drawn flat-lay shows instead.
 
 Phones, tablets and reduced-motion visitors see `public/hero/tour.mp4` (12 s loop at 60 fps, 720x900, H.264, about 1 MB), with `public/hero/tour-poster.webp` as its first frame. It's rendered frame by frame from the same scene, camera path and lighting as the desktop tour, so the two always match. Re-render both whenever the models or lighting change. Reduced-motion and Save-Data visitors get the poster only.
 
-Capable phones (no reduced motion or data saver, 4G-class connection, 4 GB+ memory, WebGL2) then upgrade to the live scene once the video is playing (`src/components/hero3d/PhoneLive.tsx`). If it is not ready within 8 s, or runs below 45 fps, the video stays.
+Capable devices (no reduced motion or data saver, 4G-class connection, 4 GB+ memory, WebGL2) get the live scene instead (`src/components/hero3d/PhoneLive.tsx`):
+
+- **Phones (under 768 px): scroll tour.** The arch pins in the middle of the screen while the camera moves from piece to piece as you scroll, with the same captions as desktop. It uses the light scene (`lite`: no glow pass, see-through gems at half resolution, smaller shadows). The poster shows while it loads.
+- **Tablets: live loop.** Upgrades the playing video to the live scene on the video's clock.
+
+Either way, if the scene isn't ready within 8 s, or runs below 45 fps, it first drops to a lower resolution and then, if still slow, hands over to the looping video. A phone that falls back mid-tour keeps the arch exactly where it was on screen. Add `?debug3d` to the address to log the decisions and frame rate to the console. On the local dev server only, `?force3d` keeps the scene however slow the test browser is.

@@ -3,6 +3,13 @@
 /** Overview, chain, ring, bangle, overview. */
 export const STOP_COUNT = 5;
 
+/** Captions for stops 1-3 (stop 0 is the headline). Mood lines, not product claims. */
+export const CAPTIONS = [
+  { k: "I", t: "Layer it" },
+  { k: "II", t: "Stack it" },
+  { k: "III", t: "Wear it every day" },
+];
+
 /** Smoothstep easing. */
 const ease = (x: number) => x * x * (3 - 2 * x);
 
