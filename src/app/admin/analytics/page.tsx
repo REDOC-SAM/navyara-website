@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { hasSupabase } from "@/lib/env";
-import type { ProductStats, Summary } from "@/lib/analytics/summarize";
+import type { ProductStats } from "@/lib/analytics/summarize";
 import { AdminBar } from "../AdminBar";
 import { NotConfigured } from "../NotConfigured";
 import { ScrollRow } from "@/components/ScrollRow";
+import { DailyChart } from "./DailyChart";
 import { RANGES, loadSummary, parseRange } from "./data";
 
 export const dynamic = "force-dynamic";
@@ -71,9 +72,9 @@ export default async function AnalyticsPage({
         )}
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <Stat label="Visitors" value={num(s.totals.visitors)} />
-          <Stat label="Product views" value={num(s.totals.productViews)} />
-          <Stat label="Order clicks" value={num(s.totals.orderStarts)} />
+          <Stat label="Visitors" value={num(s.totals.visitors)} hint="Visits to the shop" />
+          <Stat label="Product views" value={num(s.totals.productViews)} hint="Product pages opened" />
+          <Stat label="Order clicks" value={num(s.totals.orderStarts)} hint="Taps on Order via WhatsApp" />
           <Stat label="Visitor → order" value={pct(s.totals.conversion)} hint="Visitors who clicked to order" />
           <Stat label="Avg. viewing time" value={secs(s.totals.avgViewMs)} hint="Per product page" />
         </section>
@@ -174,9 +175,10 @@ export default async function AnalyticsPage({
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-[4px] border border-line bg-pearl p-4" title={hint}>
+    <div className="rounded-[4px] border border-line bg-pearl p-4">
       <p className="text-xs text-muted">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+      {hint && <p className="mt-1 text-xs leading-snug text-muted">{hint}</p>}
     </div>
   );
 }
@@ -230,37 +232,5 @@ function Breakdown({ rows }: { rows: [string, number][] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/** Bars for visitors per day, with order clicks marked in each bar. */
-function DailyChart({ daily }: { daily: Summary["daily"] }) {
-  const max = Math.max(1, ...daily.map((d) => d.visitors));
-  const label = (date: string) =>
-    new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-  return (
-    <div>
-      <div className="flex h-40 items-end gap-[2px]" role="img" aria-label="Visitors per day">
-        {daily.map((d) => (
-          <div
-            key={d.date}
-            className="group relative flex h-full flex-1 flex-col justify-end"
-            title={`${label(d.date)}: ${d.visitors} visitors, ${d.productViews} product views, ${d.orderStarts} order clicks`}
-          >
-            <div className="rounded-t bg-silk-mid group-hover:bg-silk-deep" style={{ height: `${(d.visitors / max) * 100}%` }}>
-              {d.orderStarts > 0 && <div className="h-1 rounded-t bg-gold" />}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-2 flex justify-between text-xs text-muted">
-        <span>{label(daily[0].date)}</span>
-        <span className="flex items-center gap-3">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-silk-mid" /> visitors</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-gold" /> had order clicks</span>
-        </span>
-        <span>{label(daily.at(-1)!.date)}</span>
-      </div>
-    </div>
   );
 }

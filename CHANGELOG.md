@@ -6,6 +6,9 @@ All notable changes are recorded here. Format follows
 
 ## [Unreleased]
 
+### Changed
+- Analytics dashboard is easier to read: the daily chart has a numbered scale, counts on each bar for 7-day views, and a line showing the tapped or hovered day's visitors, product views and order clicks (works on phones). Stat cards explain themselves on screen.
+
 ### Security
 - Visitor stats can no longer be flooded: the database caps them at 300 events per visitor and 20,000 per day site-wide, ignores backdated timestamps, and deletes events older than 13 months automatically.
 
