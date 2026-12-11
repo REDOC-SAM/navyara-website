@@ -36,12 +36,23 @@ export default async function AdminPage({
               {products.length} total · change price or availability and press Save
             </p>
           </div>
-          <Link
-            href="/admin/products/new"
-            className="shrink-0 rounded-[2px] bg-silk-deep px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory hover:bg-silk"
-          >
-            + Add jewellery
-          </Link>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            {/* A file download, not a page: a plain link, so Next.js doesn't try to render it. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/admin/products/export"
+              title="Save every product as a spreadsheet, as a backup"
+              className="rounded-[2px] border border-line bg-pearl px-4 py-2 text-sm hover:bg-sand"
+            >
+              Download catalogue
+            </a>
+            <Link
+              href="/admin/products/new"
+              className="rounded-[2px] bg-silk-deep px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory hover:bg-silk"
+            >
+              + Add jewellery
+            </Link>
+          </div>
         </div>
 
         {products.length === 0 ? (
