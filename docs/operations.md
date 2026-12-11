@@ -13,8 +13,10 @@ How to set up and run the production site. Written for whoever maintains it next
 4. **Authentication → Multi-Factor**: make sure **TOTP (authenticator app)** is enabled.
 5. **Authentication → URL Configuration**: set Site URL to the live address, for example
    `https://navyara.in`. Add the `*.vercel.app` preview address to Redirect URLs.
-6. **Authentication → Email Templates**: point the **Invite user** and **Reset password** templates at
-   the app's confirm route:
+6. **Authentication → Email Templates** (only editable once custom SMTP is set up; Supabase's
+   built-in sender only emails members of your Supabase team, a few per hour). The default
+   templates already work for password resets. With custom SMTP, point the **Invite user** and
+   **Reset password** templates at the app's confirm route:
 
    ```html
    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/admin/set-password">Accept invite</a>

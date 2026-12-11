@@ -190,5 +190,17 @@ create policy "analytics: admin read" on public.analytics_events
   for select to authenticated
   using ((select public.is_admin()));
 
+/* ---------- Table privileges ---------- */
+
+-- Projects created with "Grant API access to new tables automatically" off
+-- (recommended) expose nothing until granted. Grants say which operations the
+-- API roles may attempt; the RLS policies above still decide which rows.
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+grant select on public.profiles to authenticated;
+grant insert on public.analytics_events to anon, authenticated;
+grant select on public.analytics_events to authenticated;
+
 -- Retention: keep 13 months. Run monthly (or schedule with pg_cron):
 --   delete from public.analytics_events where created_at < now() - interval '13 months';
