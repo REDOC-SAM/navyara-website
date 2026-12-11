@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics/tracker";
@@ -56,7 +56,7 @@ export function OrderButton({ productId, number, productName, price, productUrl,
     return (
       <button
         disabled
-        className="w-full cursor-not-allowed rounded-full bg-line px-6 py-4 text-sm font-semibold text-muted"
+        className="w-full cursor-not-allowed rounded-[2px] bg-line px-6 py-4 text-sm font-semibold text-muted"
       >
         Sold out
       </button>
@@ -74,7 +74,7 @@ export function OrderButton({ productId, number, productName, price, productUrl,
     track("order_start", { product_id: productId, value: channel }, { leavingPage: true });
 
   const buttonClass =
-    "flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 text-sm font-semibold text-white transition hover:brightness-95";
+    "flex w-full items-center justify-center gap-2 rounded-[2px] bg-whatsapp px-6 py-4 tracking-wide text-sm font-semibold text-white transition hover:brightness-95";
 
   if (isMobile) {
     return (
@@ -109,7 +109,7 @@ export function OrderButton({ productId, number, productName, price, productUrl,
           aria-labelledby="order-title"
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-cream p-6 shadow-xl"
+            className="w-full max-w-sm rounded-[4px] bg-cream p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
@@ -117,7 +117,7 @@ export function OrderButton({ productId, number, productName, price, productUrl,
                 Order on WhatsApp
               </h2>
               <button onClick={() => setOpen(false)} aria-label="Close" className="text-2xl leading-none text-muted hover:text-ink">
-                ×
+                Ã—
               </button>
             </div>
             <p className="mt-2 text-sm text-muted">
@@ -141,7 +141,7 @@ export function OrderButton({ productId, number, productName, price, productUrl,
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => orderStarted("whatsapp_web")}
-                className="flex w-full items-center justify-center rounded-full border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink hover:bg-sand"
+                className="flex w-full items-center justify-center rounded-[2px] border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink hover:bg-sand"
               >
                 Use WhatsApp Web
               </a>

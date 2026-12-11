@@ -6,6 +6,10 @@ All notable changes are recorded here. Format follows
 
 ## [Unreleased]
 
+### Changed
+- Shop redesigned in a warm Indian fine-jewellery style: sage-silk banners, serif and script type, champagne gold. New hero flat-lay that draws itself in (anime.js), Shop by category (arch tiles), Shop by price, Handpicked, a promise strip, and a restyled product page.
+- Pages now run in Mumbai (`bom1`), next to the database: 5-8x faster.
+
 ### Added
 - Anonymous first-party analytics: page views, product views, viewing time, order clicks (by channel), category filters, Instagram clicks. No cookies; honours Do Not Track and Global Privacy Control.
 - Admin analytics dashboard at `/admin/analytics`: totals, daily trend, per-product views, viewing time and order rate, "looked at, not ordered", "hidden gems", products viewed together, traffic sources, devices, and CSV export.

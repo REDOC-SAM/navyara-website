@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { site } from "@/lib/site";
-import { Reveal, SplitWords, ease } from "./motion/Reveal";
+import { Reveal } from "./motion/Reveal";
 
 const steps = [
   {
@@ -20,6 +20,8 @@ const steps = [
   },
 ];
 
+const numerals = ["I", "II", "III"];
+
 /** Three-step explainer with a gold line that draws itself as you scroll. */
 export function HowToOrder() {
   const ref = useRef<HTMLDivElement>(null);
@@ -27,35 +29,36 @@ export function HowToOrder() {
   const line = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <section id="order" className="scroll-mt-24 bg-sand py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
-        <Reveal>
+    <section id="order" className="scroll-mt-28 border-y border-line bg-pearl py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        <Reveal className="text-center">
           <p className="eyebrow">How to order</p>
+          <h2 className="mt-3 font-display text-4xl font-light sm:text-5xl">
+            Three taps, <span className="font-script text-5xl text-gold-deep sm:text-6xl">no checkout</span>
+          </h2>
         </Reveal>
-        <h2 className="mt-4 max-w-3xl font-display text-5xl font-medium leading-none sm:text-7xl">
-          <SplitWords text="Three taps, no checkout." animateOnView />
-        </h2>
 
-        <div ref={ref} className="relative mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
+        <div ref={ref} className="relative mt-16 grid gap-12 text-center md:grid-cols-3 md:gap-8">
           <motion.div
             style={{ scaleX: line }}
-            className="absolute left-0 right-0 top-7 hidden h-px origin-left bg-gold md:block"
+            className="absolute left-[16%] right-[16%] top-8 hidden h-px origin-left bg-gold/70 md:block"
           />
           {steps.map((step, i) => (
-            <Reveal key={step.title} delay={i * 0.15} className="relative">
-              <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border border-gold bg-cream font-display text-2xl italic text-gold-deep">
-                {i + 1}
+            <Reveal key={step.title} delay={i * 0.15} className="relative flex flex-col items-center">
+              <span className="relative z-10 flex h-16 w-16 rotate-45 items-center justify-center border border-gold bg-pearl">
+                <span className="-rotate-45 font-display text-xl text-gold-deep">{numerals[i]}</span>
               </span>
-              <h3 className="mt-6 font-display text-3xl font-medium">{step.title}</h3>
-              <p className="mt-3 max-w-xs leading-relaxed text-muted">{step.body}</p>
+              <h3 className="mt-8 font-display text-2xl">{step.title}</h3>
+              <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">{step.body}</p>
             </Reveal>
           ))}
         </div>
 
         <Reveal delay={0.2}>
-          <ul className="mt-16 flex flex-wrap gap-3">
+          <ul className="mt-14 flex flex-wrap justify-center gap-x-8 gap-y-3 text-xs uppercase tracking-[0.18em] text-muted">
             {site.policies.map((p) => (
-              <li key={p} className="rounded-full border border-ink/15 px-4 py-2 text-sm text-muted">
+              <li key={p} className="flex items-center gap-2">
+                <span className="text-gold">✦</span>
                 {p}
               </li>
             ))}
@@ -66,38 +69,24 @@ export function HowToOrder() {
   );
 }
 
-/** Big closing call-to-action pointing to Instagram. */
+/** Closing silk banner pointing to Instagram. */
 export function InstagramCta() {
   return (
-    <section className="relative overflow-hidden bg-ink py-28 text-cream sm:py-40">
-      <motion.div
-        className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/20 sm:w-[70vw]"
-        animate={{ scale: [1, 1.06, 1], opacity: [0.5, 1, 0.5] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[90vw] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/10 sm:w-[50vw]" />
-      <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-8">
+    <section className="bg-silk relative overflow-hidden py-24 text-cream sm:py-32">
+      <div className="pointer-events-none absolute inset-6 border border-gold-light/20 sm:inset-10" />
+      <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-8">
         <Reveal>
-          <p className="eyebrow text-gold">New drops first</p>
+          <p className="text-[11px] uppercase tracking-[0.4em] text-gold-light">New drops first</p>
+          <h2 className="mt-5 font-display text-4xl font-light leading-tight sm:text-6xl">
+            See every piece
+            <span className="text-shimmer block pb-3 font-script text-6xl leading-[1.15] sm:text-8xl">styled</span>
+            on Instagram
+          </h2>
         </Reveal>
-        <h2 className="mt-6 font-display text-5xl font-medium leading-[0.95] sm:text-8xl">
-          <SplitWords text="See it styled on" animateOnView />{" "}
-          <em className="text-shimmer italic">
-            <SplitWords text="Instagram" animateOnView delay={0.3} />
-          </em>
-        </h2>
-        <Reveal delay={0.3}>
-          <motion.a
-            href={site.instagram}
-            target="_blank"
-            rel="noreferrer"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.3, ease }}
-            className="mt-12 inline-flex items-center gap-3 rounded-full bg-gold px-8 py-4 text-sm font-semibold uppercase tracking-[0.18em] text-ink"
-          >
+        <Reveal delay={0.25}>
+          <a href={site.instagram} target="_blank" rel="noreferrer" className="btn-light mt-10">
             Follow {site.instagramHandle}
-          </motion.a>
+          </a>
         </Reveal>
       </div>
     </section>

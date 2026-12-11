@@ -8,7 +8,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
   const [active, setActive] = useState(0);
   return (
     <div>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-sand">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] border border-line bg-pearl">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={active}
@@ -30,8 +30,8 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
               onClick={() => setActive(i)}
               aria-label={`Show photo ${i + 1}`}
               aria-current={i === active}
-              className={`h-24 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
-                i === active ? "border-ink" : "border-transparent opacity-60 hover:opacity-100"
+              className={`h-24 w-20 shrink-0 overflow-hidden rounded-[2px] border transition ${
+                i === active ? "border-gold" : "border-transparent opacity-60 hover:opacity-100"
               }`}
             >
               <ProductImage src={src} alt="" className="h-full w-full" />

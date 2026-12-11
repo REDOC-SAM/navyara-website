@@ -23,3 +23,7 @@ Motion (formerly Framer Motion), and Lenis for smooth scrolling.
   server.
 - All motion turns off for users who ask for reduced motion.
 - The CSP allows inline styles, which animation libraries need, but scripts stay nonce-only.
+
+## Update 2026-12-11: anime.js for SVG line drawing
+
+The Tanishq-style redesign adds **anime.js** (v5) for one job Motion does less neatly: drawing SVG outlines in sequence (`svg.createDrawable`), with staggered stone and sparkle timing in the hero flat-lay. Motion stays for scroll, layout and page animations. Both respect `prefers-reduced-motion`.

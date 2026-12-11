@@ -1,19 +1,28 @@
 @import "tailwindcss";
 
+/*
+ * Palette: deep sage silk, ivory and champagne gold. Warm and premium in the
+ * spirit of Indian fine-jewellery banners, without being loud.
+ */
 :root {
-  --cream: #fbf7f0;
-  --sand: #f3eadb;
-  --ink: #1f1812;
-  --muted: #6f6253;
-  --gold: #e8a21a;
-  --gold-light: #f6d38a;
-  --gold-deep: #9a6a0b;
-  --line: #e6dccb;
+  --cream: #f8f3ea; /* ivory page background */
+  --pearl: #fffdf8; /* cards */
+  --sand: #efe6d6; /* soft alternate sections */
+  --ink: #1d2721; /* text, a green-black */
+  --muted: #69685c;
+  --gold: #c39a52; /* champagne gold */
+  --gold-light: #ead7a6;
+  --gold-deep: #8a6524;
+  --line: #e3d8c4;
+  --silk: #3e5a4b;
+  --silk-mid: #557564;
+  --silk-deep: #22362c;
   --whatsapp: #1fa855;
 }
 
 @theme inline {
   --color-cream: var(--cream);
+  --color-pearl: var(--pearl);
   --color-sand: var(--sand);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -21,9 +30,13 @@
   --color-gold-light: var(--gold-light);
   --color-gold-deep: var(--gold-deep);
   --color-line: var(--line);
+  --color-silk: var(--silk);
+  --color-silk-mid: var(--silk-mid);
+  --color-silk-deep: var(--silk-deep);
   --color-whatsapp: var(--whatsapp);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
+  --font-script: var(--font-script);
 }
 
 body {
@@ -33,7 +46,7 @@ body {
 }
 
 ::selection {
-  background: var(--gold);
+  background: var(--gold-light);
   color: var(--ink);
 }
 
@@ -41,36 +54,61 @@ body {
 
 @utility eyebrow {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.32em;
+  font-weight: 500;
+  letter-spacing: 0.34em;
   text-transform: uppercase;
   color: var(--gold-deep);
 }
 
 @utility badge {
-  border-radius: 9999px;
-  padding: 0.3rem 0.8rem;
-  font-size: 11px;
+  border-radius: 2px;
+  padding: 0.3rem 0.65rem;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
+/* Squared, quiet buttons, like a jeweller's shop sign. */
 @utility btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.75rem;
-  border-radius: 9999px;
-  background: var(--ink);
-  padding: 1rem 2rem;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  border-radius: 2px;
+  background: var(--silk-deep);
+  padding: 0.95rem 2.1rem;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--cream);
   transition: background-color 0.3s, transform 0.3s;
   &:hover {
-    background: #000;
+    background: var(--silk);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@utility btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: 2px;
+  background: var(--cream);
+  padding: 0.95rem 2.1rem;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--silk-deep);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.45);
+  transition: background-color 0.3s, transform 0.3s;
+  &:hover {
+    background: #fff;
   }
   &:active {
     transform: scale(0.98);
@@ -93,17 +131,17 @@ body {
 @utility text-shimmer {
   background: linear-gradient(
     110deg,
-    var(--gold-deep) 20%,
-    var(--gold) 40%,
-    var(--gold-light) 50%,
-    var(--gold) 60%,
-    var(--gold-deep) 80%
+    var(--gold) 20%,
+    var(--gold-light) 45%,
+    #fff6de 50%,
+    var(--gold-light) 55%,
+    var(--gold) 80%
   );
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmer 5s ease-in-out infinite;
+  animation: shimmer 6s ease-in-out infinite;
 }
 
 /* Fine film grain so flat colour feels like paper. */
@@ -112,8 +150,27 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
 }
 
-@utility animate-marquee {
-  animation: marquee 32s linear infinite;
+/*
+ * Draped silk: soft highlights and shadow folds over deep sage, plus grain.
+ * Stands in for a fabric flat-lay photo until the brand has its own.
+ */
+@utility bg-silk {
+  background-color: var(--silk);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E"),
+    radial-gradient(120% 70% at 12% 18%, rgb(255 255 255 / 0.13), transparent 55%),
+    radial-gradient(80% 60% at 90% 85%, rgb(0 0 0 / 0.28), transparent 60%),
+    linear-gradient(
+      118deg,
+      transparent 0 22%,
+      rgb(255 255 255 / 0.08) 30%,
+      transparent 38%,
+      rgb(0 0 0 / 0.14) 50%,
+      transparent 60%,
+      rgb(255 255 255 / 0.06) 70%,
+      transparent 80%
+    ),
+    linear-gradient(160deg, var(--silk-mid), var(--silk) 45%, var(--silk-deep));
 }
 
 @keyframes shimmer {
@@ -126,14 +183,7 @@ body {
   }
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
   .text-shimmer {
     animation: none;
   }

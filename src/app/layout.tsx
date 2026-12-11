@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter, Pinyon_Script } from "next/font/google";
 import { headers } from "next/headers";
 import { PageViewTracker } from "@/components/analytics/Trackers";
 import { Providers } from "@/components/motion/Providers";
@@ -18,6 +18,13 @@ const body = Inter({
   subsets: ["latin"],
 });
 
+// Flowing script for single accent words, e.g. "shine".
+const script = Pinyon_Script({
+  variable: "--font-script",
+  subsets: ["latin"],
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.siteUrl),
   title: { default: `${site.name} · ${site.tagline}`, template: `%s · ${site.name}` },
@@ -25,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: site.name, type: "website", locale: "en_IN" },
 };
 
-export const viewport: Viewport = { themeColor: "#fbf7f0" };
+export const viewport: Viewport = { themeColor: "#22362c" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Reading the request makes every page render per request, so each one gets
@@ -33,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await headers();
   return (
     <html lang="en-IN">
-      <body className={`${display.variable} ${body.variable} antialiased`}>
+      <body className={`${display.variable} ${body.variable} ${script.variable} antialiased`}>
         <Providers>{children}</Providers>
         <PageViewTracker />
       </body>

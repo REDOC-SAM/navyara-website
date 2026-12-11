@@ -36,26 +36,38 @@ export default async function ProductPage({ params }: Params) {
     <>
       <Header />
       <ProductViewTracker productId={product.id} />
-      <main className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-8 sm:pt-32">
+      <main className="mx-auto max-w-7xl px-4 pb-24 pt-32 sm:px-8 sm:pt-40">
         <Reveal y={8}>
-          <Link href="/#collection" className="link-underline text-sm text-muted hover:text-ink">
-            ← Back to the collection
-          </Link>
+          <nav aria-label="Breadcrumb" className="text-[11px] uppercase tracking-[0.2em] text-muted">
+            <Link href="/" className="link-underline hover:text-ink">Home</Link>
+            <span className="mx-2 text-gold">/</span>
+            <Link
+              href={`/?category=${encodeURIComponent(product.category)}#collection`}
+              className="link-underline hover:text-ink"
+            >
+              {product.category}
+            </Link>
+          </nav>
         </Reveal>
         <div className="mt-8 grid gap-10 md:grid-cols-[1.1fr_1fr] md:gap-16">
           <Reveal>
             <ProductGallery images={product.images} name={product.name} />
           </Reveal>
-          <div className="md:sticky md:top-28 md:self-start">
+          <div className="md:sticky md:top-36 md:self-start">
             <Reveal delay={0.1}>
               <p className="eyebrow">{product.category}</p>
-              <h1 className="mt-4 font-display text-5xl font-medium leading-[0.95] sm:text-6xl">
+              <h1 className="mt-4 font-display text-4xl font-light leading-[1.05] sm:text-5xl">
                 {product.name}
               </h1>
+              <div className="mt-5 flex items-center gap-3" aria-hidden>
+                <span className="h-px w-10 bg-gold/60" />
+                <span className="text-gold">✦</span>
+                <span className="h-px w-10 bg-gold/60" />
+              </div>
             </Reveal>
             <Reveal delay={0.2}>
-              <div className="mt-6 flex items-baseline gap-3">
-                <span className="text-3xl font-semibold">{formatPrice(product.price)}</span>
+              <div className="mt-5 flex items-baseline gap-3">
+                <span className="font-display text-4xl text-gold-deep">{formatPrice(product.price)}</span>
                 {onSale && (
                   <span className="text-lg text-muted line-through">
                     {formatPrice(product.compare_at_price!)}
