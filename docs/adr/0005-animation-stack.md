@@ -31,3 +31,7 @@ The Tanishq-style redesign adds **anime.js** (v5) for one job Motion does less n
 ## Update 2026-12-12: three.js for the desktop 3D hero
 
 The desktop hero is a scroll-driven 3D tour (**three.js**): the camera glides from the full display to each piece and back. It is lazy-loaded only for screens 1024px+ with motion allowed, so phones never download it; the shared first-load JS is unchanged. Lighting is a studio generated in code (no HDR downloads), and the scroll choreography lives in a small tested module (`src/components/hero3d/tour.ts`). The compressed models need WebAssembly, so the CSP adds `'wasm-unsafe-eval'`, which allows WebAssembly compilation only. See `docs/3d-models.md`.
+
+## Update 2026-12-12: anime.js removed
+
+The 2D line-art flat-lay, the only thing anime.js drew, is replaced by a pre-rendered video of the 3D tour on phones, so `animejs` is uninstalled. Motion handles the remaining UI animation; three.js handles the desktop 3D.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FlatLay, Hero } from "../Hero";
+import { Hero, TourVideo } from "../Hero";
 import type { JewelScene } from "./jewelScene";
 import { sectionProgress, stopBlend } from "./tour";
 
@@ -26,16 +26,16 @@ function webglAvailable() {
 }
 
 /**
- * Home hero. Phones, tablets and reduced-motion visitors get the drawn hero
- * (no 3D download at all). Desktop gets a scroll tour: the camera glides from
+ * Home hero. Phones, tablets and reduced-motion visitors get a pre-rendered
+ * video of the same tour (no 3D code downloaded). Desktop gets a scroll tour: the camera glides from
  * the full display to each piece and back, while the headline and captions fade
  * in and out over it.
  */
-export function HeroTour({ images = [] }: { images?: string[] }) {
+export function HeroTour() {
   return (
     <>
       <div className="lg:motion-safe:hidden">
-        <Hero images={images} />
+        <Hero />
       </div>
       <div className="hidden lg:motion-safe:block">
         <Tour />
@@ -121,8 +121,8 @@ function Tour() {
           className={`absolute inset-0 h-full w-full transition-opacity duration-[1400ms] ${state === "ready" ? "opacity-100" : "opacity-0"}`}
         />
         {state === "fallback" && (
-          <div className="absolute left-[6%] top-1/2 aspect-[520/460] w-[44%] max-w-[620px] -translate-y-1/2">
-            <FlatLay />
+          <div className="absolute left-[10%] top-1/2 w-[30%] max-w-[440px] -translate-y-1/2">
+            <TourVideo className="aspect-[4/5] w-full" />
           </div>
         )}
         {state === "loading" && (

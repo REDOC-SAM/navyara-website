@@ -10,6 +10,7 @@ All notable changes are recorded here. Format follows
 - Desktop 3D hero: a scroll tour of a gold chain on a velvet bust, a diamond ring and a bangle, with studio lighting. Phones keep the drawn hero.
 
 ### Changed
+- Phones now see a short rendered video of the 3D jewellery tour instead of the 2D line drawing; anime.js removed.
 - Shop redesigned in a warm Indian fine-jewellery style: sage-silk banners, serif and script type, champagne gold. New hero flat-lay that draws itself in (anime.js), Shop by category (arch tiles), Shop by price, Handpicked, a promise strip, and a restyled product page.
 - Pages now run in Mumbai (`bom1`), next to the database: 5-8x faster.
 

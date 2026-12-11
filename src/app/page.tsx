@@ -16,13 +16,12 @@ export default async function Home({ searchParams }: Props) {
   const categories = [...new Set(products.map((p) => p.category))];
   const filter = parseFilter(await searchParams, categories);
   // Featured photos fill the hero; without them it shows the drawn flat-lay.
-  const heroImages = products.filter((p) => p.featured && p.images[0]).map((p) => p.images[0]);
 
   return (
     <>
       <Header overHero />
       <main>
-        <HeroTour images={heroImages} />
+        <HeroTour />
         <PromiseStrip />
         <ShopByCategory products={products} />
         <ShopByPrice products={products} />
