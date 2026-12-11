@@ -6,6 +6,9 @@ All notable changes are recorded here. Format follows
 
 ## [Unreleased]
 
+### Security
+- Visitor stats can no longer be flooded: the database caps them at 300 events per visitor and 20,000 per day site-wide, ignores backdated timestamps, and deletes events older than 13 months automatically.
+
 ### Added
 - Desktop 3D hero: a scroll tour of a gold chain on a velvet bust, a diamond ring and a bangle, with studio lighting. Phones keep the drawn hero.
 

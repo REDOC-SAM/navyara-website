@@ -190,6 +190,69 @@ create policy "analytics: admin read" on public.analytics_events
   for select to authenticated
   using ((select public.is_admin()));
 
+-- Flood caps. The anon key is public, so anyone technical can insert events
+-- straight through Supabase's API and skip /api/events and its rate limit.
+-- These checks run inside the database, so they apply however a row arrives.
+-- Rows over a limit are dropped silently (no error to probe), and the stats
+-- page simply shows fewer events for that day. Raise the limits here if real
+-- traffic ever gets close to them.
+--   * per visitor (session): 300 events a day
+--   * whole site:            20,000 events a day (India time)
+-- It also stamps every row with the server's clock, so nobody can backdate
+-- events, and deletes events older than 13 months once a day.
+create index if not exists analytics_events_session on public.analytics_events (session_id, created_at);
+
+create table if not exists public.analytics_daily_counts (
+  day   date primary key,
+  count integer not null default 0
+);
+
+-- RLS on with no policies and no grants: only the trigger below can touch it.
+alter table public.analytics_daily_counts enable row level security;
+
+create or replace function public.analytics_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  today date := (now() at time zone 'Asia/Kolkata')::date;
+  total integer;
+begin
+  new.created_at := now();
+
+  if (
+    select count(*) from public.analytics_events
+    where session_id = new.session_id and created_at > now() - interval '1 day'
+  ) >= 300 then
+    return null;
+  end if;
+
+  insert into public.analytics_daily_counts as c (day, count) values (today, 1)
+  on conflict (day) do update set count = c.count + 1
+  returning c.count into total;
+
+  -- First event of the day: housekeeping.
+  if total = 1 then
+    delete from public.analytics_events where created_at < now() - interval '13 months';
+    delete from public.analytics_daily_counts where day < today - 30;
+  end if;
+
+  if total > 20000 then
+    return null;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.analytics_guard() from public, anon, authenticated;
+
+drop trigger if exists analytics_guard on public.analytics_events;
+create trigger analytics_guard
+  before insert on public.analytics_events
+  for each row execute function public.analytics_guard();
+
 /* ---------- Table privileges ---------- */
 
 -- Projects created with "Grant API access to new tables automatically" off
@@ -202,5 +265,5 @@ grant select on public.profiles to authenticated;
 grant insert on public.analytics_events to anon, authenticated;
 grant select on public.analytics_events to authenticated;
 
--- Retention: keep 13 months. Run monthly (or schedule with pg_cron):
---   delete from public.analytics_events where created_at < now() - interval '13 months';
+-- Retention: events older than 13 months are deleted automatically by
+-- public.analytics_guard() (see above).

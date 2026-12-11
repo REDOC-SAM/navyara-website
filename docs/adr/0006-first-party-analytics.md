@@ -29,11 +29,15 @@ Record our own **anonymous** events in Supabase (`public.analytics_events`), sen
 - No IP address, user agent or full referrer URL is stored. The IP is used only in memory for a flood
   guard.
 - Global Privacy Control and Do Not Track are honoured, and bots are ignored.
-- Kept for 13 months, then deleted.
+- Kept for 13 months, then deleted automatically by the database.
 
 **Security:** RLS allows anyone to *insert* (the shape is enforced by `check` constraints and a Zod
 schema) but only 2FA admins can *read*. The endpoint always returns `204`, validates and size-limits
-input, accepts only same-origin requests, and rate-limits per instance.
+input, accepts only same-origin requests, and rate-limits per instance. Because the anon key is
+public, rows can also be inserted directly through Supabase's API, so a database trigger
+(`analytics_guard`) caps every insert however it arrives: 300 events per session per day and 20,000
+per day site-wide (over-limit rows are dropped silently), stamps `created_at` with the server clock
+so events can't be backdated, and purges events older than 13 months.
 
 **Reporting:** `/admin/analytics` summarises the selected range in TypeScript (`summarize.ts`, unit
 tested), with a CSV export.
@@ -52,6 +56,7 @@ tested), with a CSV export.
 - Numbers slightly undercount, because opted-out visitors aren't recorded. That's acceptable for
   decisions.
 - Anyone could post fake events. The impact is skewed stats, not a data breach. Mitigations: schema
-  checks, same-origin check, rate limit; Upstash rate limiting comes in Phase 2.
+  checks, same-origin check, rate limit, and database-side daily caps that bound storage. Under a
+  sustained flood, real events beyond the daily cap are dropped for that day.
 - "Viewed together" pairs and order rates feed **recommendations** ("You may also like") in a later
   phase, without needing customer accounts.
