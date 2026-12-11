@@ -150,3 +150,45 @@ drop policy if exists "product images: admin delete" on storage.objects;
 create policy "product images: admin delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'product-images' and (select public.is_admin()));
+
+/* ---------- Analytics (first-party, anonymous) ---------- */
+
+-- Shop activity for the product team: views, viewing time, order clicks.
+-- Anonymous by design: a random per-tab session id, no IP address, no user
+-- agent, no cookies. See docs/adr/0006-first-party-analytics.md.
+create table if not exists public.analytics_events (
+  id            bigint generated always as identity primary key,
+  created_at    timestamptz not null default now(),
+  session_id    uuid not null,
+  event         text not null check (event in (
+                  'page_view', 'product_view', 'product_dwell',
+                  'order_start', 'category_filter', 'instagram_click')),
+  path          text not null check (char_length(path) <= 200),
+  product_id    text check (char_length(product_id) <= 64),
+  value         text check (char_length(value) <= 60),
+  duration_ms   integer check (duration_ms between 0 and 3600000),
+  device        text not null check (device in ('mobile', 'desktop')),
+  referrer_host text check (char_length(referrer_host) <= 100),
+  utm_source    text check (char_length(utm_source) <= 60)
+);
+
+create index if not exists analytics_events_created_at on public.analytics_events (created_at desc);
+create index if not exists analytics_events_product on public.analytics_events (product_id, event)
+  where product_id is not null;
+
+alter table public.analytics_events enable row level security;
+
+-- Visitors can add events (the shape is enforced by the checks above) but can
+-- never read, change or delete them. Only admins can read.
+drop policy if exists "analytics: anyone can record" on public.analytics_events;
+create policy "analytics: anyone can record" on public.analytics_events
+  for insert to anon, authenticated
+  with check (true);
+
+drop policy if exists "analytics: admin read" on public.analytics_events;
+create policy "analytics: admin read" on public.analytics_events
+  for select to authenticated
+  using ((select public.is_admin()));
+
+-- Retention: keep 13 months. Run monthly (or schedule with pg_cron):
+--   delete from public.analytics_events where created_at < now() - interval '13 months';

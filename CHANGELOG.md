@@ -6,6 +6,10 @@ All notable changes are recorded here. Format follows
 
 ## [Unreleased]
 
+### Added
+- Anonymous first-party analytics: page views, product views, viewing time, order clicks (by channel), category filters, Instagram clicks. No cookies; honours Do Not Track and Global Privacy Control.
+- Admin analytics dashboard at `/admin/analytics`: totals, daily trend, per-product views, viewing time and order rate, "looked at, not ordered", "hidden gems", products viewed together, traffic sources, devices, and CSV export.
+
 ## [0.1.0] - 2026-12-11
 
 Phase 1 foundation: WhatsApp catalogue.

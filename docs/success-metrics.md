@@ -30,6 +30,17 @@ This is the moment a visitor becomes a lead, and it's the one thing the site exi
 
 ## Instrumentation plan
 
-Phase 1 ships without third-party analytics, so there are no cookie banners and no personal data to
-handle. The next step is privacy-friendly analytics (Vercel Web Analytics), plus a single custom
-event, `order_start`, carrying the product id. Tracked in [the roadmap](roadmap.md).
+Built in: first-party, anonymous analytics with no cookies and no third parties
+([ADR 0006](adr/0006-first-party-analytics.md)). The admin dashboard at `/admin/analytics` reports:
+
+| Metric above | Event(s) | Dashboard |
+| --- | --- | --- |
+| Order starts / week | `order_start` | Totals, daily chart, per product |
+| Visit → order-start rate | `order_start` ÷ visitors | "Visitor → order" |
+| Instagram → site traffic | `page_view` referrer / `utm_source` | "Where visitors come from" |
+| Which pieces draw interest | `product_view`, `product_dwell` | Products table: views, viewers, avg. time |
+| What to fix or feature | per-product order rate | "Looked at, not ordered" and "Hidden gems" |
+| What to recommend | product views per visit | "Viewed together" |
+
+**Tip:** put `?utm_source=instagram_bio` on the Instagram bio link and `?utm_source=instagram_story`
+on story links. The dashboard then shows which one sends more visitors.

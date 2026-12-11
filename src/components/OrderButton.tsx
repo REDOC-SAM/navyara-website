@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { track } from "@/lib/analytics/tracker";
 import { formatPhone, formatPrice } from "@/lib/site";
 
 type Props = {
+  productId: string;
   number: string;
   productName: string;
   price: number;
@@ -23,7 +25,7 @@ function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) {
  * Phones: opens WhatsApp directly with the order message filled in.
  * Desktop: shows the number, with buttons for the WhatsApp app or WhatsApp Web.
  */
-export function OrderButton({ number, productName, price, productUrl, disabled }: Props) {
+export function OrderButton({ productId, number, productName, price, productUrl, disabled }: Props) {
   const [isMobile, setIsMobile] = useState(true);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -67,12 +69,16 @@ export function OrderButton({ number, productName, price, productUrl, disabled }
   const appLink = `whatsapp://send?phone=${number}&text=${text}`;
   const webLink = `https://web.whatsapp.com/send?phone=${number}&text=${text}`;
 
+  /** order_start = the visitor actually reached out; value says which way. */
+  const orderStarted = (channel: string) =>
+    track("order_start", { product_id: productId, value: channel }, { leavingPage: true });
+
   const buttonClass =
     "flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 text-sm font-semibold text-white transition hover:brightness-95";
 
   if (isMobile) {
     return (
-      <a href={waMe} className={buttonClass}>
+      <a href={waMe} onClick={() => orderStarted("whatsapp_mobile")} className={buttonClass}>
         <WhatsAppIcon /> Order on WhatsApp
       </a>
     );
@@ -80,6 +86,7 @@ export function OrderButton({ number, productName, price, productUrl, disabled }
 
   async function copy() {
     try {
+      orderStarted("copy_number"); // count the intent even if the clipboard is blocked
       await navigator.clipboard.writeText(`+${number}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -126,13 +133,14 @@ export function OrderButton({ number, productName, price, productUrl, disabled }
             </div>
 
             <div className="mt-4 grid gap-2">
-              <a href={appLink} className={buttonClass}>
+              <a href={appLink} onClick={() => orderStarted("whatsapp_app")} className={buttonClass}>
                 <WhatsAppIcon /> Open WhatsApp app
               </a>
               <a
                 href={webLink}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => orderStarted("whatsapp_web")}
                 className="flex w-full items-center justify-center rounded-full border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink hover:bg-sand"
               >
                 Use WhatsApp Web

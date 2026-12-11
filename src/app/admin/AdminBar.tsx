@@ -9,6 +9,12 @@ export function AdminBar() {
           Navyara <span className="font-sans text-sm font-normal text-muted">admin</span>
         </Link>
         <div className="flex items-center gap-4 text-sm">
+          <Link href="/admin" className="text-muted hover:text-ink">
+            Products
+          </Link>
+          <Link href="/admin/analytics" className="text-muted hover:text-ink">
+            Analytics
+          </Link>
           <Link href="/" target="_blank" className="text-muted hover:text-ink">
             View site ↗
           </Link>

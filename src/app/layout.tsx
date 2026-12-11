@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { headers } from "next/headers";
+import { PageViewTracker } from "@/components/analytics/Trackers";
 import { Providers } from "@/components/motion/Providers";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-IN">
       <body className={`${display.variable} ${body.variable} antialiased`}>
         <Providers>{children}</Providers>
+        <PageViewTracker />
       </body>
     </html>
   );

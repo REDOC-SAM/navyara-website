@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProductViewTracker } from "@/components/analytics/Trackers";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { OrderButton } from "@/components/OrderButton";
@@ -34,6 +35,7 @@ export default async function ProductPage({ params }: Params) {
   return (
     <>
       <Header />
+      <ProductViewTracker productId={product.id} />
       <main className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-8 sm:pt-32">
         <Reveal y={8}>
           <Link href="/#collection" className="link-underline text-sm text-muted hover:text-ink">
@@ -75,6 +77,7 @@ export default async function ProductPage({ params }: Params) {
 
             <Reveal delay={0.35} className="mt-10">
               <OrderButton
+                productId={product.id}
                 number={site.whatsappNumber}
                 productName={product.name}
                 price={product.price}

@@ -21,6 +21,7 @@ Only the current `main` branch, which is what's deployed, gets security fixes.
 | Browser | Nonce-based Content Security Policy, HSTS, `X-Frame-Options: DENY`, `nosniff`, strict referrer and permissions policies | `src/middleware.ts`, `next.config.ts` |
 | Requests | Server actions re-check the session; Next.js rejects cross-origin action calls | `src/app/admin/*actions.ts` |
 | Uploads | Type detected from file bytes (no SVG or HTML), random file names, 8 MB cap, own-bucket URLs only, bucket MIME allow-list | `src/lib/images.ts` |
+| Analytics | Anonymous events only (no cookies, IP or user agent stored); anyone may insert, only 2FA admins may read; same-origin, size-limited, rate-limited endpoint | `src/app/api/events`, `supabase/schema.sql` |
 | Config | Env variables validated at startup; secret-looking names can't use `NEXT_PUBLIC_` | `src/lib/env.ts` |
 | Supply chain | Dependabot, `npm audit` in CI, CodeQL (when public) | `.github/` |
 

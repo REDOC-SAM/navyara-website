@@ -24,7 +24,7 @@ Phase 3  Online payments
 | Connect Supabase + Vercel, invite the owner | ⏳ Next |
 | Load real catalogue (Instagram + owner's photos) | ⏳ Next |
 | Domain purchase and go-live | ⏳ After client approval |
-| Privacy-friendly analytics + `order_start` event | 🔜 |
+| First-party analytics + admin dashboard (views, viewing time, order clicks) | ✅ Done |
 | Shipping info on product pages | 🔜 Waiting on owner |
 
 **Exit criteria:** live on the custom domain, the owner updating stock without help, and a
@@ -36,6 +36,7 @@ baseline for order starts.
 
 - Turn on Supabase sign-ups. New users are `customer` by default; the schema already supports this.
 - Wishlist (`wishlist_items` table, RLS: a user sees only their own rows).
+- **Recommendations:** "You may also like" on product pages, from the analytics "viewed together" pairs and order rates.
 - Saved address and phone, to pre-fill orders.
 - **Privacy (DPDP Act 2023):** privacy notice, consent at sign-up, self-service account deletion,
   and data export on request.

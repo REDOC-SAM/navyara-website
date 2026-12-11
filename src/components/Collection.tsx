@@ -2,6 +2,7 @@
 
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useMemo, useState } from "react";
+import { track } from "@/lib/analytics/tracker";
 import { site } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { ProductCard } from "./ProductCard";
@@ -43,7 +44,10 @@ export function Collection({ products }: { products: Product[] }) {
                 return (
                   <button
                     key={cat ?? "all"}
-                    onClick={() => setActive(cat)}
+                    onClick={() => {
+                      setActive(cat);
+                      track("category_filter", { value: cat ?? "All" });
+                    }}
                     className={`relative rounded-full px-5 py-2.5 text-sm transition-colors ${
                       isActive ? "text-cream" : "text-muted hover:text-ink"
                     }`}

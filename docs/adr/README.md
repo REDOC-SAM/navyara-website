@@ -10,3 +10,4 @@ costs. New decisions get a new numbered file. Superseded ones are marked, not de
 | [0003](0003-supabase-auth-mandatory-2fa.md) | Supabase Auth with mandatory admin 2FA | Accepted |
 | [0004](0004-rls-as-the-security-boundary.md) | Row Level Security is the security boundary | Accepted |
 | [0005](0005-animation-stack.md) | Motion + Lenis for animation | Accepted |
+| [0006](0006-first-party-analytics.md) | First-party, anonymous analytics | Accepted |

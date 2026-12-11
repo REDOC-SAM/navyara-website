@@ -5,6 +5,7 @@ import path from "node:path";
 import { env, hasSupabase } from "./env";
 import { MAX_UPLOAD_BYTES, PRODUCT_BUCKET, isOwnImageUrl, sniffImage } from "./images";
 import { createPublicClient, createSessionClient } from "./supabase/server";
+import type { StoredEvent } from "./analytics/events";
 import type { Product, ProductInput } from "./types";
 
 /**
@@ -89,6 +90,24 @@ export async function deleteProduct(id: string) {
   const supabase = await createSessionClient();
   const { error } = await supabase.from("products").delete().eq("id", id);
   if (error) fail("delete product", error.message);
+}
+
+/* ---------- Analytics (admin read, RLS-enforced) ---------- */
+
+/** Most events loaded into one dashboard view; beyond this, move to SQL views. */
+export const MAX_EVENTS = 50_000;
+
+export async function listEvents(days: number): Promise<{ events: StoredEvent[]; truncated: boolean }> {
+  const since = new Date(Date.now() - days * 86_400_000).toISOString();
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase
+    .from("analytics_events")
+    .select("session_id,event,path,product_id,value,duration_ms,device,referrer_host,utm_source,created_at")
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(MAX_EVENTS);
+  if (error) fail("load analytics", error.message);
+  return { events: data as StoredEvent[], truncated: data.length >= MAX_EVENTS };
 }
 
 export function ownsImage(url: string) {
