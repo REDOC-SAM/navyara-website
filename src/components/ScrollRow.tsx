@@ -53,7 +53,7 @@ export function ScrollRow({
     <div className={`relative ${className}`}>
       <div
         ref={ref}
-        className={`no-scrollbar overflow-x-auto overscroll-x-contain ${innerClassName}`}
+        className={`no-scrollbar overflow-x-auto overflow-y-hidden overscroll-x-contain ${innerClassName}`}
         style={{ maskImage: mask, WebkitMaskImage: mask }}
       >
         {children}

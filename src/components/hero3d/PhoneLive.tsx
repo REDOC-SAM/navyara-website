@@ -28,6 +28,11 @@ type NetNavigator = Navigator & {
   deviceMemory?: number;
 };
 
+// Add ?debug3d to the address to log why the live scene was or wasn't used.
+const debug = (...a: unknown[]) => {
+  if (typeof location !== "undefined" && location.search.includes("debug3d")) console.info("[3d]", ...a);
+};
+
 export function canTryLive(): boolean {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const nav = navigator as NetNavigator;
@@ -60,7 +65,8 @@ export function PhoneLive({
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || !canTryLive()) return;
+    if (!el) return;
+    if (!canTryLive()) return debug("skipped: device or network checks");
 
     let scene: JewelScene | null = null;
     let done = false, raf = 0, visible = true, live = false, slow = 0;
@@ -72,8 +78,9 @@ export function PhoneLive({
       if (v) t0 = now - v.currentTime * 1000;
     };
 
-    const giveUp = () => {
+    const giveUp = (why: unknown) => {
       if (done) return;
+      debug("gave up:", why instanceof Error ? `${why.name}: ${why.message}` : why);
       done = true;
       cancelAnimationFrame(raf);
       if (live) {
@@ -95,12 +102,13 @@ export function PhoneLive({
       frames++;
       if (now - since < CHECK_MS) return;
       const fps = (frames * 1000) / (now - since);
+      debug("fps", fps.toFixed(0));
       frames = 0;
       since = now;
       // Two slow checks in a row (3 s) send it back to the video, so a single
       // hiccup never decides it.
       if (fps < MIN_FPS) {
-        if (++slow >= 2) giveUp();
+        if (++slow >= 2) giveUp(`slow, ${fps.toFixed(0)} fps`);
         return;
       }
       slow = 0;
@@ -108,18 +116,20 @@ export function PhoneLive({
         syncToVideo(now);
         scene?.setLoop(loopMs(now) / LOOP_MS);
         live = true;
+        debug("showing live scene");
         setShown(true);
         onLive(true);
       }
     };
 
     const timer = window.setTimeout(() => {
-      if (!scene) giveUp();
+      if (!scene) giveUp("not ready in time");
     }, LOAD_BUDGET_MS);
 
     import("./jewelScene")
       .then((m) => m.createJewelScene(el, { centred: true, maxPixelRatio: 1.5 }))
       .then((s) => {
+        debug("scene ready");
         if (done) return s.dispose();
         window.clearTimeout(timer);
         scene = s;
@@ -129,7 +139,7 @@ export function PhoneLive({
         since = performance.now() + WARMUP_MS;
         raf = requestAnimationFrame(loop);
       })
-      .catch(giveUp);
+      .catch((e) => giveUp(e));
 
     // Pause rendering while the hero is off screen.
     const io = new IntersectionObserver(([e]) => {
