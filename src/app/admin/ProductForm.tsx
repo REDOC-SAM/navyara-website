@@ -139,7 +139,7 @@ export function ProductForm({ product }: { product?: Product }) {
 
         <button
           disabled={pending || preparing}
-          className="w-full rounded-[2px] bg-silk-deep py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-cream hover:bg-silk disabled:opacity-60"
+          className="w-full rounded-[2px] bg-silk-deep py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory hover:bg-silk disabled:opacity-60"
         >
           {preparing ? "Preparing photos…" : pending ? "Saving…" : product ? "Save changes" : "Add to shop"}
         </button>

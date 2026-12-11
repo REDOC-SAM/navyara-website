@@ -5,6 +5,8 @@ import { z } from "zod";
 import { getRole, requireAdminPendingMfa } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { createSessionClient } from "@/lib/supabase/server";
+import { THEME_COOKIE, toTheme, writeThemeCookie } from "./theme-cookie";
+import { cookies } from "next/headers";
 import { formToObject, loginSchema, mfaCodeSchema, newPasswordSchema, parse } from "@/lib/validation";
 
 /*
@@ -27,12 +29,15 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
     await supabase.auth.signOut();
     return { error: "This account doesn't have admin access" };
   }
+  // Bring this admin's saved light/dark choice to this device.
+  await writeThemeCookie(toTheme(data.user.user_metadata?.admin_theme));
   redirect("/admin"); // requireAdmin sends them on to 2FA
 }
 
 export async function logout() {
   const supabase = await createSessionClient();
   await supabase.auth.signOut();
+  (await cookies()).delete({ name: THEME_COOKIE, path: "/admin" });
   redirect("/admin/login");
 }
 

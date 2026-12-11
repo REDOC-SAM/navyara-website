@@ -48,7 +48,7 @@ export default async function AnalyticsPage({
                   key={r}
                   href={`/admin/analytics?days=${r}`}
                   aria-current={r === days ? "page" : undefined}
-                  className={`rounded-[2px] px-4 py-1.5 ${r === days ? "bg-silk-deep text-cream" : "text-muted hover:text-ink"}`}
+                  className={`rounded-[2px] px-4 py-1.5 ${r === days ? "bg-silk-deep text-ivory" : "text-muted hover:text-ink"}`}
                 >
                   {r} days
                 </Link>

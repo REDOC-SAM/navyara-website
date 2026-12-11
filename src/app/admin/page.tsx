@@ -38,7 +38,7 @@ export default async function AdminPage({
           </div>
           <Link
             href="/admin/products/new"
-            className="shrink-0 rounded-[2px] bg-silk-deep px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-cream hover:bg-silk"
+            className="shrink-0 rounded-[2px] bg-silk-deep px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory hover:bg-silk"
           >
             + Add jewellery
           </Link>

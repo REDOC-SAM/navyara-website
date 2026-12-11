@@ -24,7 +24,7 @@ export const inputClass =
   "mt-1.5 w-full rounded-[2px] border border-line bg-cream px-4 py-3 outline-none focus:border-gold";
 
 export const buttonClass =
-  "w-full rounded-[2px] bg-silk-deep py-3 text-xs font-semibold uppercase tracking-[0.2em] text-cream hover:bg-silk disabled:opacity-60";
+  "w-full rounded-[2px] bg-silk-deep py-3 text-xs font-semibold uppercase tracking-[0.2em] text-ivory hover:bg-silk disabled:opacity-60";
 
 export function FormMessage({ error, message }: { error?: string; message?: string }) {
   if (error) return <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>;

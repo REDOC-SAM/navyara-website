@@ -34,6 +34,7 @@
   --color-silk-mid: var(--silk-mid);
   --color-silk-deep: var(--silk-deep);
   --color-whatsapp: var(--whatsapp);
+  --color-ivory: #f8f3ea; /* fixed light text on dark surfaces; never themed */
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
   --font-script: var(--font-script);
@@ -44,6 +45,23 @@ body {
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
 }
+
+/* Admin dark mode: same sage family, dimmed. Chosen per admin (see admin/theme.ts). */
+.admin-dark {
+  color-scheme: dark;
+  --cream: #121a16;
+  --pearl: #1a2420;
+  --sand: #24302a;
+  --ink: #ebe5d8;
+  --muted: #a4a99d;
+  --line: #2e3c34;
+  --gold-deep: #d6b26b;
+  --silk: #4d6b5b;
+  --silk-mid: #6c8f7c;
+  --silk-deep: #36513f;
+}
+.admin-dark .text-red-700 { color: #f0a197; }
+.admin-dark .bg-red-50 { background: rgb(240 161 151 / 0.1); }
 
 ::selection {
   background: var(--gold-light);

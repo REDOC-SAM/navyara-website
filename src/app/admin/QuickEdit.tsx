@@ -53,7 +53,7 @@ export function QuickEdit({ id, price, status }: { id: string; price: number; st
       </select>
       <button
         disabled={!dirty || pending}
-        className="w-16 rounded-[2px] bg-silk-deep py-2 text-sm font-medium text-cream hover:bg-silk disabled:bg-line disabled:text-muted"
+        className="w-16 rounded-[2px] bg-silk-deep py-2 text-sm font-medium text-ivory hover:bg-silk disabled:bg-line disabled:text-muted"
       >
         {pending ? "…" : justSaved ? "Saved" : "Save"}
       </button>
