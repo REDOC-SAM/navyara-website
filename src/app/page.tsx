@@ -4,12 +4,12 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Marquee } from "@/components/Marquee";
 import { HowToOrder, InstagramCta } from "@/components/Sections";
-import { listProducts } from "@/lib/store";
+import { listVisibleProducts } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const products = await listProducts();
+  const products = await listVisibleProducts();
   return (
     <>
       <Header />

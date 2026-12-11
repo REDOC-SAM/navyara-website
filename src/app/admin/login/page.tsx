@@ -1,35 +1,26 @@
-"use client";
+import type { Metadata } from "next";
+import { hasSupabase } from "@/lib/env";
+import { AuthCard } from "../AuthCard";
+import { NotConfigured } from "../NotConfigured";
+import { LoginForm } from "./LoginForm";
 
-import { useActionState } from "react";
-import { login } from "../actions";
+export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
-export default function LoginPage() {
-  const [state, action, pending] = useActionState(login, undefined);
+const errors: Record<string, string> = {
+  not_admin: "This account doesn't have admin access.",
+  link: "That link is invalid or has expired. Ask for a new one.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  if (!hasSupabase()) return <NotConfigured />;
+  const { error } = await searchParams;
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <form action={action} className="w-full max-w-sm rounded-2xl border border-line bg-white p-8">
-        <p className="font-display text-3xl font-semibold">Navyara</p>
-        <p className="mt-1 text-sm text-muted">Shop admin</p>
-        <label className="mt-8 block text-sm font-medium" htmlFor="password">
-          Password
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          autoFocus
-          autoComplete="current-password"
-          className="mt-2 w-full rounded-lg border border-line bg-cream px-4 py-3 outline-none focus:border-ink"
-        />
-        {state?.error && <p className="mt-3 text-sm text-red-700">{state.error}</p>}
-        <button
-          disabled={pending}
-          className="mt-6 w-full rounded-full bg-ink py-3 text-sm font-semibold text-cream disabled:opacity-60"
-        >
-          {pending ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-    </main>
+    <AuthCard title="Shop admin">
+      <LoginForm initialError={error ? errors[error] : undefined} />
+    </AuthCard>
   );
 }

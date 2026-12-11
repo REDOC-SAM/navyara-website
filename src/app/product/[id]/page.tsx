@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { OrderButton } from "@/components/OrderButton";
 import { ProductGallery } from "@/components/ProductGallery";
 import { Reveal } from "@/components/motion/Reveal";
-import { getProduct } from "@/lib/store";
+import { getVisibleProduct } from "@/lib/store";
 import { formatPrice, site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const product = await getProduct((await params).id);
-  if (!product || product.status === "hidden") return {};
+  const product = await getVisibleProduct((await params).id);
+  if (!product) return {};
   return {
     title: product.name,
     description: product.description || site.description,
@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Params) {
   const { id } = await params;
-  const product = await getProduct(id);
-  if (!product || product.status === "hidden") notFound();
+  const product = await getVisibleProduct(id);
+  if (!product) notFound();
 
   const soldOut = product.status === "sold_out";
   const onSale = product.compare_at_price !== null && product.compare_at_price > product.price;

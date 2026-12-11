@@ -1,128 +1,132 @@
-<div align="center">
-
 # Navyara
 
-**A showcase storefront for an Indian anti-tarnish jewellery brand.**
-Animated catalogue · WhatsApp ordering · Password-protected admin
+**Storefront for a small Indian jewellery brand: catalogue, WhatsApp ordering, and a secure admin the
+owner runs from a phone.**
 
 [![CI](https://github.com/REDOC-SAM/navyara-website/actions/workflows/ci.yml/badge.svg)](https://github.com/REDOC-SAM/navyara-website/actions/workflows/ci.yml)
-![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Storage-3ecf8e?logo=supabase&logoColor=white)
+![Next.js 15](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Auth%20%C2%B7%20Postgres%20%C2%B7%20RLS-3ecf8e?logo=supabase&logoColor=white)
 
-</div>
+> **Status: Phase 1 in build.** The foundation is done; UI polish comes later. See the
+> [roadmap](docs/roadmap.md).
 
 ---
 
-## Why it exists
+## The case study
 
-[@navyara.jewels](https://www.instagram.com/navyara.jewels/) sells through Instagram and WhatsApp.
-This site gives the brand a proper home: a catalogue customers can browse, and an admin screen the
-owner can use from their phone to add pieces, change prices and mark items sold out. No developer is
-needed for day-to-day changes.
+### Problem
+[@navyara.jewels](https://www.instagram.com/navyara.jewels/) sells affordable anti-tarnish jewellery
+across India through Instagram. The catalogue exists only as a feed of Reels, so shoppers DM to ask
+prices and stock, and the owner answers the same questions by hand.
 
-There is deliberately **no cart or payment gateway**. Orders happen in a WhatsApp chat, which is how
-the brand already sells, and it needs no business registration to get started.
+### Users
+- **Priya, the shopper:** on her phone, arriving from a Reel. She wants the price and stock without
+  asking, and to order in an app she already uses.
+- **The owner:** runs the shop alone, from a phone. Updating the site must take seconds, or it won't
+  happen.
 
-## Features
+Full detail: [personas](docs/personas.md).
 
-| Shop | Admin (`/admin`) |
+### Goals → what was built
+
+| Goal | Solution |
 | --- | --- |
-| Animated hero, smooth scrolling, scroll-linked reveals | One-password sign-in with lockout after repeated failures |
-| Category filter that re-flows the grid in place | Add, edit, delete pieces with multiple photos |
-| Product pages with photo gallery | Inline price and stock edits from the product list |
-| **Order on WhatsApp**: opens the app on phones; on desktop, shows the number with app and WhatsApp Web options | Photos resized in the browser before upload |
-| Sold-out, sale and hidden states | Changes appear on the site immediately |
-| Respects the "reduce motion" accessibility setting | Local file mode for development, Supabase in production |
+| Every piece has a shareable page | Catalogue with category filter and product pages |
+| One tap from interest to conversation | **Order on WhatsApp**, with the piece, price and link already typed. Phones open the app; desktop offers the number, the app or WhatsApp Web |
+| The owner keeps it current without help | Phone-friendly admin: add pieces with photos, change price and stock from the list |
+| Room to grow into accounts and payments | Roles, RLS and validation built in from day one |
 
-## Tech stack
+### Key decisions
+Recorded as [architecture decision records](docs/adr/):
 
-- **[Next.js 15](https://nextjs.org) (App Router)**: server components, server actions, per-request rendering
-- **[Motion](https://motion.dev)**: reveals, layout animations, scroll-linked effects
-- **[Lenis](https://lenis.darkroom.engineering)**: smooth scrolling
-- **[Tailwind CSS 4](https://tailwindcss.com)**: styling, with brand tokens in `globals.css`
-- **[Supabase](https://supabase.com)**: Postgres for products, Storage for photos
-- **[Vercel](https://vercel.com)**: hosting, with automatic deploys from `main`
+1. **[No separate backend](docs/adr/0001-nextjs-and-supabase.md).** Next.js + Supabase instead of a
+   Rust API: one deploy, free tiers, and security enforced in the database.
+2. **[WhatsApp before payments](docs/adr/0002-whatsapp-before-payments.md).** Matches how customers
+   already buy, needs no merchant account, and launches in days.
+3. **[Mandatory 2FA for admins](docs/adr/0003-supabase-auth-mandatory-2fa.md).** Enforced by the
+   database, so a leaked password alone can't change anything.
+4. **[RLS is the security boundary](docs/adr/0004-rls-as-the-security-boundary.md).** The app holds
+   no privileged key, so a forgotten check fails safe.
+
+### Measuring success
+North star: **WhatsApp order starts per week**. Guardrails: zero security incidents, and fewer than
+5% of orders for sold-out pieces. See [success metrics](docs/success-metrics.md).
+
+### What's next
+**Phase 2:** customer accounts, wishlist, DPDP privacy, rate limiting, audit log.
+**Phase 3:** Razorpay with signed webhooks and orders under RLS.
+See the [roadmap](docs/roadmap.md) and the [PRD](docs/prd.md).
+
+---
 
 ## Security
 
-The site was built to be hard to break, even though only the owner can write to it.
+Built so that a mistake in one layer doesn't expose data. Summary below; the full table is in
+[SECURITY.md](SECURITY.md).
 
-- **No script injection (XSS).** Every product field is rendered as text by React, which escapes it.
-  The codebase never uses `dangerouslySetInnerHTML`. A product named
-  `<script>…</script>` displays literally and never runs.
-- **Content Security Policy with a per-request nonce** (`src/middleware.ts`). Even if markup were
-  injected, the browser would refuse to run any script the server didn't sign.
-- **Security headers:** HSTS, `X-Frame-Options: DENY` (no clickjacking), `nosniff`, a strict referrer
-  policy, a locked-down permissions policy, and no `X-Powered-By`.
-- **Admin sessions:** an HMAC-signed, `httpOnly`, `SameSite=Strict`, `__Host-` cookie, compared in
-  constant time. Changing the password or secret signs everyone out.
-- **Brute-force protection:** a delay on every attempt, a 15-minute lockout after 5 failures, and a
-  12-character minimum password in production.
-- **Every server action re-checks the session.** Next.js also rejects cross-origin action calls (CSRF).
-- **Uploads are checked by content, not filename.** The first bytes must be a real JPG, PNG, WebP or
-  AVIF, files are renamed to random UUIDs, and only this site's own storage URLs can be attached to a
-  product.
-- **Database:** Row Level Security is on with no public policies, so the public Supabase key can read
-  nothing. Only the server holds the service-role key.
-- **Input limits** on every field, and control characters are stripped.
-- **CI** runs lint, type-check, build and `npm audit` on every push.
+- **Database:** Row Level Security on every table. The public reads only visible products. Writes need
+  an admin role and a two-factor session. No service-role key in the app.
+- **Auth:** Supabase Auth, invite-only admins, mandatory authenticator-app 2FA, password reset.
+- **Input:** every form, server action and env variable is validated with Zod, in one place, with
+  tests.
+- **Output:** React escapes all text, and there is no `dangerouslySetInnerHTML`, so a product named
+  `<script>…</script>` displays as text.
+- **Browser:** nonce-based Content Security Policy, HSTS and frame blocking.
+- **Uploads:** image type checked from the file's bytes, random file names, own-bucket URLs only.
+- **Pipeline:** CI (lint, types, tests, build, audit), CodeQL and Dependabot.
 
-## Project structure
+## Architecture
+
+```
+Browser ──► Next.js on Vercel ─────────────► Supabase
+            ├─ middleware.ts                 ├─ Auth (email + TOTP)
+            │   CSP nonce, session refresh   ├─ Postgres + RLS
+            ├─ Shop pages (anon key)         │   products, profiles
+            ├─ Admin pages + server actions  └─ Storage + policies
+            │   (user's session → RLS)           product-images
+            └─ lib/
+               store.ts       data access
+               auth.ts        admin routing + 2FA stage
+               validation.ts  Zod schemas
+               env.ts         startup config check
+```
 
 ```
 src/
-├─ app/
-│  ├─ page.tsx               Home: hero, collection, how-to-order, Instagram CTA
-│  ├─ product/[id]/          Product detail page
-│  ├─ admin/                 Login, product list, add/edit forms, server actions
-│  ├─ robots.ts, sitemap.ts  SEO
-│  └─ layout.tsx             Fonts, metadata, animation providers
-├─ components/               UI sections and the WhatsApp order button
-│  └─ motion/                Reusable animation primitives (Reveal, SplitWords)
-├─ lib/
-│  ├─ store.ts               Product storage: Supabase or local JSON
-│  ├─ auth.ts                Admin sessions and login throttling
-│  └─ site.ts                Brand details and formatting helpers
-└─ middleware.ts            Content Security Policy
-supabase/schema.sql          Database table, security and photo bucket
+├─ app/            routes: shop, product/[id], admin/*, auth/confirm
+├─ components/     UI
+├─ lib/            data, auth, validation, env (+ unit tests)
+└─ middleware.ts   CSP + session refresh
+supabase/schema.sql   tables, RLS policies, storage rules
+docs/                 PRD, personas, metrics, roadmap, ADRs, operations
 ```
 
-## Run locally
+## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in ADMIN_PASSWORD and SESSION_SECRET
-npm run dev
+cp .env.example .env.local
+npm run dev            # http://localhost:3000
 ```
 
-Open http://localhost:3000, and http://localhost:3000/admin for the admin screen.
+With no Supabase keys, the shop runs in **read-only demo mode** from `data/products.json`. To enable
+the admin, create a free Supabase project and follow [docs/operations.md](docs/operations.md).
 
-Without Supabase keys, products are saved to `data/products.json` and photos to `public/uploads/`.
-That mode is for development only, because Vercel can't write files.
+| Command | |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm test` | Unit tests (Vitest) |
+| `npm run typecheck` | TypeScript |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build |
 
 ## Deploy
 
-1. **Supabase:** create a project (Mumbai region), run `supabase/schema.sql` in the SQL Editor, and copy
-   the project URL and the `service_role` key.
-2. **Vercel:** import this repository and add every variable from `.env.example` under
-   *Settings → Environment Variables*.
-3. **Done.** Every push to `main` now deploys automatically, and every pull request gets its own
-   preview link.
-4. **Custom domain:** add it under *Settings → Domains* and update `NEXT_PUBLIC_SITE_URL`.
+Supabase (run `supabase/schema.sql`) → Vercel (import the repo, add env vars). After that, **every
+push to `main` deploys automatically**, and each pull request gets a preview link. Step by step:
+[docs/operations.md](docs/operations.md).
 
-## Scripts
+## Contributing
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript, no emit |
-
----
-
-<div align="center">
-Designed and built for Navyara · © 2026
-</div>
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are logged in [CHANGELOG.md](CHANGELOG.md).

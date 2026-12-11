@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
-import { listProducts } from "@/lib/store";
+import { listVisibleProducts } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await listProducts();
+  const products = await listVisibleProducts();
   return [
     { url: site.siteUrl, changeFrequency: "daily", priority: 1 },
     ...products.map((p) => ({

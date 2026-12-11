@@ -1,0 +1,31 @@
+name: Feature request
+description: Propose a change or new capability
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who has this problem, and what does it cost them today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+  - type: dropdown
+    id: persona
+    attributes:
+      label: Who is it for?
+      description: See docs/personas.md
+      options: [Shopper, Shop owner (admin), Both]
+  - type: textarea
+    id: success
+    attributes:
+      label: How will we know it worked?
+      description: The metric or observable change. See docs/success-metrics.md
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Roadmap phase
+      options: [Phase 1 · Catalogue, Phase 2 · Accounts, Phase 3 · Payments, Not sure]

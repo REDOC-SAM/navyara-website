@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { listProducts, usingSupabase } from "@/lib/store";
+import { hasSupabase } from "@/lib/env";
+import { listAllProducts } from "@/lib/store";
 import { ProductImage } from "@/components/ProductCard";
 import { AdminBar } from "./AdminBar";
+import { NotConfigured } from "./NotConfigured";
 import { QuickEdit } from "./QuickEdit";
 
 export const dynamic = "force-dynamic";
@@ -13,20 +15,15 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{ saved?: string }>;
 }) {
+  if (!hasSupabase()) return <NotConfigured />;
   await requireAdmin();
   const { saved } = await searchParams;
-  const products = await listProducts({ includeHidden: true });
+  const products = await listAllProducts();
 
   return (
     <>
       <AdminBar />
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        {!usingSupabase() && (
-          <p className="mb-6 rounded-lg border border-gold/50 bg-gold/10 px-4 py-3 text-sm">
-            Local mode: products are saved in <code>data/products.json</code>. Connect Supabase before
-            putting the site online.
-          </p>
-        )}
         {saved && (
           <p className="mb-6 rounded-lg bg-whatsapp/10 px-4 py-3 text-sm text-whatsapp">
             Saved. The website is updated.
