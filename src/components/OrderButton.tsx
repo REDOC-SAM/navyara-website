@@ -116,8 +116,10 @@ export function OrderButton({ productId, number, productName, price, productUrl,
               <h2 id="order-title" className="font-display text-2xl font-semibold">
                 Order on WhatsApp
               </h2>
-              <button onClick={() => setOpen(false)} aria-label="Close" className="text-2xl leading-none text-muted hover:text-ink">
-                Ã—
+              <button onClick={() => setOpen(false)} aria-label="Close" className="-mr-1 flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-sand hover:text-ink">
+                <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
+                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                </svg>
               </button>
             </div>
             <p className="mt-2 text-sm text-muted">
